@@ -272,4 +272,37 @@ test.describe('Responsive sin desbordamiento horizontal', () => {
       }
     }
   });
+
+  test('las tarjetas de demos en / mantienen simetría vertical en títulos y botones en escritorio', async ({ page }) => {
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+
+      const demoCards = page.locator('#demos article');
+      await expect(demoCards).toHaveCount(3);
+
+      const metrics = await demoCards.evaluateAll((cards) =>
+        cards.map((card) => {
+          const cardRect = card.getBoundingClientRect();
+          const titleRect = card.querySelector('h3')?.getBoundingClientRect();
+          const btnRect = card.querySelector('a:last-of-type')?.getBoundingClientRect();
+          return {
+            cardTop: Math.round(cardRect.top),
+            cardHeight: Math.round(cardRect.height),
+            titleTop: titleRect ? Math.round(titleRect.top) : -1,
+            btnTop: btnRect ? Math.round(btnRect.top) : -1,
+          };
+        })
+      );
+
+      expect(metrics[0].cardTop).toBe(metrics[1].cardTop);
+      expect(metrics[1].cardTop).toBe(metrics[2].cardTop);
+      expect(Math.abs(metrics[0].cardHeight - metrics[1].cardHeight)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[1].cardHeight - metrics[2].cardHeight)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[0].titleTop - metrics[1].titleTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[1].titleTop - metrics[2].titleTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[0].btnTop - metrics[1].btnTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[1].btnTop - metrics[2].btnTop)).toBeLessThanOrEqual(1);
+    }
+  });
 });

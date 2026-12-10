@@ -319,7 +319,7 @@ function formatPriceArs(price: number): string {
                       href={inquiry.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex min-h-[38px] items-center text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                      class="motion-btn inline-flex min-h-[38px] items-center rounded-lg border border-[var(--border)] bg-[var(--warm)] px-3.5 py-1.5 text-sm font-semibold text-[var(--primary-text)] no-underline hover:border-[var(--primary)] hover:opacity-90"
                     >
                       Consultar producto (demo) →
                     </a>
@@ -328,7 +328,7 @@ function formatPriceArs(price: number): string {
                       type="button"
                       data-copy-message={inquiry.message}
                       data-feedback-target={`prod-fb-${item.id}`}
-                      class="inline-flex min-h-[38px] cursor-pointer items-center bg-transparent text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                      class="motion-btn inline-flex min-h-[38px] cursor-pointer items-center rounded-lg border border-[var(--border)] bg-[var(--warm)] px-3.5 py-1.5 text-sm font-semibold text-[var(--primary-text)] no-underline hover:border-[var(--primary)] hover:opacity-90"
                     >
                       Consultar producto (copiar demo)
                     </button>
@@ -520,8 +520,11 @@ function formatPriceArs(price: number): string {
           Demo interactiva de gastronomía y comercio diseñada por Bycode Studio. Marca, carta y precios ilustrativos.
         </p>
       </div>
-      <div class="flex flex-wrap gap-5">
-        <a href="/" class="text-[var(--dark-band-ink)] underline underline-offset-4 hover:opacity-80">
+      <div class="flex flex-wrap items-center gap-5">
+        <a
+          href="/"
+          class="inline-flex min-h-[36px] items-center rounded-md border border-white/20 bg-white/5 px-3 py-1.5 font-medium text-[var(--dark-band-ink)] no-underline hover:bg-white/15"
+        >
           Volver a Bycode Studio
         </a>
         <a href="/demos/salud" class="text-[var(--dark-band-muted)] no-underline hover:text-[var(--dark-band-ink)]">

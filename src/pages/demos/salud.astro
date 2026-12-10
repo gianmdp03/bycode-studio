@@ -193,7 +193,7 @@ const teamImages = {
                 <a
                   href="#turnos"
                   data-select-specialty={spec.name}
-                  class="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                  class="motion-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-sm font-medium text-[var(--primary-text)] no-underline hover:border-[var(--primary)] hover:bg-[var(--soft)]"
                 >
                   Solicitar turno en esta especialidad →
                 </a>
@@ -509,8 +509,11 @@ const teamImages = {
           Sitio de demostración ilustrativo diseñado y desarrollado por Bycode Studio. No representa una clínica real.
         </p>
       </div>
-      <div class="flex flex-wrap gap-4 text-sm">
-        <a href="/" class="text-[var(--footer-ink)] underline underline-offset-4 hover:opacity-80">
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <a
+          href="/"
+          class="inline-flex min-h-[36px] items-center rounded-md border border-white/20 bg-white/5 px-3 py-1.5 font-medium text-[var(--footer-ink)] no-underline hover:bg-white/15"
+        >
           Volver a Bycode Studio
         </a>
         <a href="/demos/profesional" class="text-[var(--footer-muted)] no-underline hover:text-[var(--footer-ink)]">

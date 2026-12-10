@@ -142,7 +142,7 @@ export default function PriceEstimator() {
             <button
               type="button"
               onClick={() => setPreselectNotice('')}
-              class="min-h-[32px] min-w-[32px] cursor-pointer rounded px-2 text-xs font-semibold text-[var(--primary-soft-ink)] underline"
+              class="min-h-[32px] cursor-pointer rounded-md border border-[var(--primary-ring)]/30 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-soft-ink)] no-underline hover:border-[var(--primary-ring)]"
               aria-label="Cerrar aviso"
             >
               Cerrar
@@ -151,10 +151,17 @@ export default function PriceEstimator() {
         )}
 
         {/* 1. Tipo de proyecto */}
-        <fieldset class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7">
-          <legend class="px-1 font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+        <div
+          role="group"
+          aria-labelledby="estimator-step-1"
+          class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7"
+        >
+          <h3
+            id="estimator-step-1"
+            class="font-display text-lg font-bold text-[var(--ink)] sm:text-xl"
+          >
             1. ¿Qué tipo de proyecto necesitás?
-          </legend>
+          </h3>
           <p class="mt-1.5 text-sm text-[var(--ink-muted)]">
             Elegí la base que mejor describe tu necesidad actual.
           </p>
@@ -199,13 +206,20 @@ export default function PriceEstimator() {
               );
             })}
           </div>
-        </fieldset>
+        </div>
 
         {/* 2. Funcionalidades adicionales */}
-        <fieldset class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7">
-          <legend class="px-1 font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+        <div
+          role="group"
+          aria-labelledby="estimator-step-2"
+          class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7"
+        >
+          <h3
+            id="estimator-step-2"
+            class="font-display text-lg font-bold text-[var(--ink)] sm:text-xl"
+          >
             2. ¿Qué funcionalidades te gustaría sumar?
-          </legend>
+          </h3>
           <p class="mt-1.5 text-sm text-[var(--ink-muted)]">
             Podés marcar todas las que necesites. Si algo ya viene incluido en tu proyecto, no se suma dos veces.
           </p>
@@ -256,13 +270,20 @@ export default function PriceEstimator() {
               );
             })}
           </div>
-        </fieldset>
+        </div>
 
         {/* 3. Plazo */}
-        <fieldset class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7">
-          <legend class="px-1 font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+        <div
+          role="group"
+          aria-labelledby="estimator-step-3"
+          class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-7"
+        >
+          <h3
+            id="estimator-step-3"
+            class="font-display text-lg font-bold text-[var(--ink)] sm:text-xl"
+          >
             3. Plazo deseado
-          </legend>
+          </h3>
           <p class="mt-1.5 text-sm text-[var(--ink-muted)]">
             La disponibilidad real y las fechas de entrega se confirman luego de conversar el alcance.
           </p>
@@ -305,7 +326,7 @@ export default function PriceEstimator() {
               );
             })}
           </div>
-        </fieldset>
+        </div>
       </div>
 
       {/* Live summary panel */}
@@ -443,7 +464,7 @@ export default function PriceEstimator() {
               type="button"
               onClick={() => setShowPreview((v) => !v)}
               aria-expanded={showPreview}
-              class="min-h-[40px] cursor-pointer text-xs font-medium text-[#D8DCE4] underline underline-offset-4 hover:text-white"
+              class="motion-btn inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#D8DCE4] no-underline hover:border-white/30 hover:bg-white/10 hover:text-white"
             >
               {showPreview ? 'Ocultar vista previa del mensaje' : 'Ver mensaje que se enviará'}
             </button>
@@ -452,7 +473,7 @@ export default function PriceEstimator() {
               type="button"
               onClick={handleReset}
               data-testid="estimator-reset-btn"
-              class="min-h-[40px] cursor-pointer text-xs font-medium text-[#D8DCE4] underline underline-offset-4 hover:text-white"
+              class="motion-btn inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#D8DCE4] no-underline hover:border-white/30 hover:bg-white/10 hover:text-white"
             >
               Reiniciar selección
             </button>
