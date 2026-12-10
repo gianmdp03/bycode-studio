@@ -61,14 +61,6 @@ if (!approvedMatch || approvedMatch[1] !== 'true') {
   );
 }
 
-const arsEnabled = /exchangeRate:\s*\{[\s\S]*?enabled:\s*true/.test(pricingSource);
-const arsApproved = /exchangeRate:\s*\{[\s\S]*?approved:\s*true/.test(pricingSource);
-if (arsEnabled && !arsApproved) {
-  commercialPending.push(
-    'Conversión USD/ARS habilitada pero sin aprobación en src/config/pricing.ts.'
-  );
-}
-
 console.log('\n=== VERIFICACIÓN DE PRODUCCIÓN — BYCODE STUDIO ===\n');
 
 if (technicalFailures.length === 0) {

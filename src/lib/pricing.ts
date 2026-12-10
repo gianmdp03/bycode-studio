@@ -9,13 +9,12 @@ import {
   type TimelineConfig,
   type TimelineId,
 } from '../config/pricing.ts';
-import { formatRange, isArsConversionAvailable } from './currency.ts';
+import { formatRange } from './currency.ts';
 
 export interface EstimateInput {
   projectType: ProjectType;
   features: readonly FeatureId[];
   timeline: TimelineId;
-  currency?: CurrencyCode;
 }
 
 export interface EstimateBreakdownItem {
@@ -52,9 +51,6 @@ export function roundToStep(value: number, step: number): number {
 }
 
 export function validatePricingConfig(config: PricingConfig): void {
-  if (!Number.isFinite(config.roundingStepUsd) || config.roundingStepUsd <= 0) {
-    throw new Error('roundingStepUsd debe ser un número finito mayor a 0.');
-  }
   if (!Number.isFinite(config.roundingStepArs) || config.roundingStepArs <= 0) {
     throw new Error('roundingStepArs debe ser un número finito mayor a 0.');
   }
@@ -68,8 +64,8 @@ export function validatePricingConfig(config: PricingConfig): void {
       throw new Error(`Tipo de proyecto duplicado: ${pt.id}`);
     }
     projectIds.add(pt.id);
-    if (!Number.isFinite(pt.minUsd) || !Number.isFinite(pt.maxUsd) || pt.minUsd < 0 || pt.maxUsd < pt.minUsd) {
-      throw new Error(`Rango USD inválido en tipo de proyecto: ${pt.id}`);
+    if (!Number.isFinite(pt.minArs) || !Number.isFinite(pt.maxArs) || pt.minArs < 0 || pt.maxArs < pt.minArs) {
+      throw new Error(`Rango ARS inválido en tipo de proyecto: ${pt.id}`);
     }
   }
 
@@ -79,8 +75,8 @@ export function validatePricingConfig(config: PricingConfig): void {
       throw new Error(`Funcionalidad duplicada: ${feat.id}`);
     }
     featureIds.add(feat.id);
-    if (!Number.isFinite(feat.minUsd) || !Number.isFinite(feat.maxUsd) || feat.minUsd < 0 || feat.maxUsd < feat.minUsd) {
-      throw new Error(`Rango USD inválido en funcionalidad: ${feat.id}`);
+    if (!Number.isFinite(feat.minArs) || !Number.isFinite(feat.maxArs) || feat.minArs < 0 || feat.maxArs < feat.minArs) {
+      throw new Error(`Rango ARS inválido en funcionalidad: ${feat.id}`);
     }
   }
 
@@ -112,11 +108,8 @@ export function calculateEstimate(
     throw new Error(`Plazo desconocido: ${String(input.timeline)}`);
   }
 
-  const requestedCurrency: CurrencyCode = input.currency ?? 'USD';
-  const useArs = requestedCurrency === 'ARS' && isArsConversionAvailable(config.exchangeRate);
-  const currency: CurrencyCode = useArs ? 'ARS' : 'USD';
-  const rate = useArs && config.exchangeRate.usdToArs ? config.exchangeRate.usdToArs : 1;
-  const step = currency === 'ARS' ? config.roundingStepArs : config.roundingStepUsd;
+  const currency: CurrencyCode = config.baseCurrency;
+  const step = config.roundingStepArs;
 
   // Dedup selected features while validating each ID
   const uniqueFeatureIds: FeatureId[] = [];
@@ -132,8 +125,8 @@ export function calculateEstimate(
     }
   }
 
-  let additionsMinUsd = 0;
-  let additionsMaxUsd = 0;
+  let additionsMinArs = 0;
+  let additionsMaxArs = 0;
   const notes: string[] = [];
   const breakdown: EstimateBreakdownItem[] = [];
 
@@ -142,18 +135,18 @@ export function calculateEstimate(
     if (!feat) continue;
     const isIncluded = project.includedFeatures.includes(feat.id);
 
-    const featMinUsd = isIncluded ? 0 : feat.minUsd;
-    const featMaxUsd = isIncluded ? 0 : feat.maxUsd;
+    const featMinArs = isIncluded ? 0 : feat.minArs;
+    const featMaxArs = isIncluded ? 0 : feat.maxArs;
 
-    additionsMinUsd += featMinUsd;
-    additionsMaxUsd += featMaxUsd;
+    additionsMinArs += featMinArs;
+    additionsMaxArs += featMaxArs;
 
     breakdown.push({
       id: feat.id,
       label: feat.label,
-      included: isIncluded || (feat.minUsd === 0 && feat.maxUsd === 0),
-      minAmount: roundToStep(featMinUsd * rate, step),
-      maxAmount: roundToStep(featMaxUsd * rate, step),
+      included: isIncluded || (feat.minArs === 0 && feat.maxArs === 0),
+      minAmount: roundToStep(featMinArs, step),
+      maxAmount: roundToStep(featMaxArs, step),
     });
 
     if (feat.complexityNote) {
@@ -161,8 +154,8 @@ export function calculateEstimate(
     }
   }
 
-  const rawMin = (project.minUsd + additionsMinUsd) * timeline.multiplier * rate;
-  const rawMax = (project.maxUsd + additionsMaxUsd) * timeline.multiplier * rate;
+  const rawMin = (project.minArs + additionsMinArs) * timeline.multiplier;
+  const rawMax = (project.maxArs + additionsMaxArs) * timeline.multiplier;
 
   const min = roundToStep(rawMin, step);
   const max = Math.max(min, roundToStep(rawMax, step));
@@ -192,9 +185,9 @@ export function calculateEstimate(
     currency,
     min,
     max,
-    formattedRange: formatRange(min, max, currency),
-    baseMin: roundToStep(project.minUsd * rate, step),
-    baseMax: roundToStep(project.maxUsd * rate, step),
+    formattedRange: formatRange(min, max),
+    baseMin: roundToStep(project.minArs, step),
+    baseMax: roundToStep(project.maxArs, step),
     selectedFeatures: breakdown,
     isApproved: config.isApproved,
     isHighComplexity,

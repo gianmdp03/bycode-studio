@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pricingConfig, type PricingConfig } from '../../src/config/pricing.ts';
-import { formatAmount, formatRange, isArsConversionAvailable } from '../../src/lib/currency.ts';
+import { formatAmount, formatRange } from '../../src/lib/currency.ts';
 import { calculateEstimate, roundToStep, validatePricingConfig } from '../../src/lib/pricing.ts';
 import {
   parseProjectTypeParam,
@@ -11,23 +11,24 @@ import {
 } from '../../src/lib/validation.ts';
 
 describe('Motor de precios (src/lib/pricing.ts)', () => {
-  it('calcula correctamente todos los tipos de proyecto sin adicionales pagos', () => {
+  it('calcula correctamente todos los tipos de proyecto en ARS sin adicionales pagos', () => {
     const landing = calculateEstimate({ projectType: 'landing', features: [], timeline: 'normal' });
-    assert.equal(landing.min, 250);
-    assert.equal(landing.max, 450);
-    assert.equal(landing.formattedRange, 'USD 250 – 450');
+    assert.equal(landing.currency, 'ARS');
+    assert.equal(landing.min, 220000);
+    assert.equal(landing.max, 320000);
+    assert.equal(landing.formattedRange, '$ 220.000 – 320.000');
 
     const business = calculateEstimate({ projectType: 'business', features: [], timeline: 'normal' });
-    assert.equal(business.min, 450);
-    assert.equal(business.max, 850);
+    assert.equal(business.min, 380000);
+    assert.equal(business.max, 560000);
 
     const catalog = calculateEstimate({ projectType: 'catalog', features: [], timeline: 'normal' });
-    assert.equal(catalog.min, 700);
-    assert.equal(catalog.max, 1400);
+    assert.equal(catalog.min, 600000);
+    assert.equal(catalog.max, 950000);
 
     const custom = calculateEstimate({ projectType: 'custom', features: [], timeline: 'normal' });
-    assert.equal(custom.min, 1500);
-    assert.equal(custom.max, 3500);
+    assert.equal(custom.min, 1300000);
+    assert.equal(custom.max, 2300000);
     assert.equal(custom.isHighComplexity, true);
   });
 
@@ -37,55 +38,25 @@ describe('Motor de precios (src/lib/pricing.ts)', () => {
       features: ['whatsapp', 'whatsapp', 'cms', 'booking', 'cms'],
       timeline: 'normal',
     });
-    // Base business: 450–850; cms: +200–450; booking: +150–350; whatsapp: +0–0
-    assert.equal(res.min, 800);
-    assert.equal(res.max, 1650);
+    // Base business: 380.000–560.000; cms: +60.000–130.000; booking: +50.000–110.000; whatsapp: +0–0
+    assert.equal(res.min, 490000);
+    assert.equal(res.max, 800000);
     assert.equal(res.selectedFeatures.length, 3);
     assert.equal(res.selectedFeatures.find((f) => f.id === 'whatsapp')?.included, true);
   });
 
-  it('aplica multiplicador de prioridad 1.25 y redondea a múltiplos de USD 25', () => {
+  it('aplica multiplicador de prioridad 1.25 y redondea a múltiplos de ARS 5.000', () => {
     const res = calculateEstimate({
       projectType: 'landing',
       features: ['payments'],
       timeline: 'priority',
     });
-    // (250 + 180) * 1.25 = 537.5 -> rounded to step 25 = 550
-    // (450 + 350) * 1.25 = 1000 -> rounded to step 25 = 1000
-    assert.equal(res.min, 550);
-    assert.equal(res.max, 1000);
-    assert.equal(roundToStep(537.5, 25), 550);
-    assert.equal(roundToStep(512.4, 25), 500);
-  });
-
-  it('ignora moneda ARS cuando la tasa no está aprobada y la aplica cuando sí lo está', () => {
-    assert.equal(isArsConversionAvailable(pricingConfig.exchangeRate), false);
-    const fallbackUsd = calculateEstimate({
-      projectType: 'landing',
-      features: [],
-      timeline: 'normal',
-      currency: 'ARS',
-    });
-    assert.equal(fallbackUsd.currency, 'USD');
-
-    const withArs: PricingConfig = {
-      ...pricingConfig,
-      exchangeRate: {
-        enabled: true,
-        approved: true,
-        usdToArs: 1200,
-        referenceDate: '2026-12-10',
-        disclaimer: 'Referencia de prueba',
-      },
-    };
-    const arsResult = calculateEstimate(
-      { projectType: 'landing', features: [], timeline: 'normal', currency: 'ARS' },
-      withArs
-    );
-    assert.equal(arsResult.currency, 'ARS');
-    assert.equal(arsResult.min, 300000);
-    assert.equal(arsResult.max, 540000);
-    assert.match(arsResult.formattedRange, /^ARS \$ 300\.000 – 540\.000$/);
+    // (220.000 + 60.000) * 1.25 = 350.000
+    // (320.000 + 120.000) * 1.25 = 550.000
+    assert.equal(res.min, 350000);
+    assert.equal(res.max, 550000);
+    assert.equal(roundToStep(612500, 5000), 615000);
+    assert.equal(roundToStep(612400, 5000), 610000);
   });
 
   it('rechaza configuraciones inválidas, importes negativos e IDs desconocidos', () => {
@@ -112,7 +83,7 @@ describe('Motor de precios (src/lib/pricing.ts)', () => {
       projectTypes: [
         {
           ...pricingConfig.projectTypes[0],
-          minUsd: -10,
+          minArs: -10,
         },
       ],
     };
@@ -123,15 +94,15 @@ describe('Motor de precios (src/lib/pricing.ts)', () => {
       projectTypes: [
         {
           ...pricingConfig.projectTypes[0],
-          minUsd: 900,
-          maxUsd: 400,
+          minArs: 900000,
+          maxArs: 400000,
         },
       ],
     };
     assert.throws(() => validatePricingConfig(invalidInverted));
 
-    assert.throws(() => formatAmount(-5, 'USD'));
-    assert.throws(() => formatRange(500, 100, 'USD'));
+    assert.throws(() => formatAmount(-5));
+    assert.throws(() => formatRange(500000, 100000));
   });
 });
 

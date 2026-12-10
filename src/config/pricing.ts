@@ -10,7 +10,7 @@ export type FeatureId =
 
 export type TimelineId = 'normal' | 'priority';
 
-export type CurrencyCode = 'USD' | 'ARS';
+export type CurrencyCode = 'ARS';
 
 export interface ProjectTypeConfig {
   id: ProjectType;
@@ -18,8 +18,8 @@ export interface ProjectTypeConfig {
   shortLabel: string;
   summary: string;
   idealFor: string;
-  minUsd: number;
-  maxUsd: number;
+  minArs: number;
+  maxArs: number;
   includedFeatures: readonly FeatureId[];
   isOpenScope?: boolean;
 }
@@ -28,8 +28,8 @@ export interface FeatureConfig {
   id: FeatureId;
   label: string;
   description: string;
-  minUsd: number;
-  maxUsd: number;
+  minArs: number;
+  maxArs: number;
   noteWhenIncluded?: string;
   complexityNote?: string;
 }
@@ -41,14 +41,6 @@ export interface TimelineConfig {
   multiplier: number;
 }
 
-export interface ExchangeRateConfig {
-  enabled: boolean;
-  approved: boolean;
-  usdToArs: number | null;
-  referenceDate: string;
-  disclaimer: string;
-}
-
 export interface PricingConfig {
   /**
    * Bandera de aprobación comercial.
@@ -57,21 +49,18 @@ export interface PricingConfig {
    */
   isApproved: boolean;
   approvalStatusNote: string;
-  baseCurrency: 'USD';
-  roundingStepUsd: number;
+  baseCurrency: 'ARS';
   roundingStepArs: number;
   projectTypes: readonly ProjectTypeConfig[];
   features: readonly FeatureConfig[];
   timelines: readonly TimelineConfig[];
-  exchangeRate: ExchangeRateConfig;
 }
 
 export const pricingConfig: PricingConfig = {
   isApproved: false,
   approvalStatusNote:
-    'Valores ilustrativos de referencia sujetos a definición de alcance. No constituyen una oferta contractual definitiva.',
-  baseCurrency: 'USD',
-  roundingStepUsd: 25,
+    'Valores ilustrativos de referencia en pesos argentinos sujetos a definición de alcance. No constituyen una oferta contractual definitiva.',
+  baseCurrency: 'ARS',
   roundingStepArs: 5000,
   projectTypes: [
     {
@@ -80,8 +69,8 @@ export const pricingConfig: PricingConfig = {
       shortLabel: 'Landing Express',
       summary: 'Una página clara y rápida pensada para presentar tu propuesta y generar consultas directas.',
       idealFor: 'Campañas, lanzamientos, profesionales independientes y servicios concretos.',
-      minUsd: 250,
-      maxUsd: 450,
+      minArs: 220000,
+      maxArs: 320000,
       includedFeatures: ['whatsapp'],
     },
     {
@@ -90,8 +79,8 @@ export const pricingConfig: PricingConfig = {
       shortLabel: 'Web comercial',
       summary: 'Sitio completo con varias secciones para explicar servicios, mostrar trayectoria y recibir consultas calificadas.',
       idealFor: 'Consultorios, estudios profesionales, comercios y PyMEs.',
-      minUsd: 450,
-      maxUsd: 850,
+      minArs: 380000,
+      maxArs: 560000,
       includedFeatures: ['whatsapp'],
     },
     {
@@ -100,8 +89,8 @@ export const pricingConfig: PricingConfig = {
       shortLabel: 'Catálogo / Tienda',
       summary: 'Vitrina organizada por categorías con fichas de productos, filtros y flujo de consulta o compra.',
       idealFor: 'Comercios, gastronomía, distribuidoras y marcas con catálogo activo.',
-      minUsd: 700,
-      maxUsd: 1400,
+      minArs: 600000,
+      maxArs: 950000,
       includedFeatures: ['whatsapp'],
     },
     {
@@ -110,8 +99,8 @@ export const pricingConfig: PricingConfig = {
       shortLabel: 'Sistema a medida',
       summary: 'Herramienta digital construida alrededor de los procesos reales de tu operación, por etapas.',
       idealFor: 'Paneles internos, portales de clientes, integraciones y automatizaciones.',
-      minUsd: 1500,
-      maxUsd: 3500,
+      minArs: 1300000,
+      maxArs: 2300000,
       includedFeatures: ['whatsapp'],
       isOpenScope: true,
     },
@@ -121,46 +110,46 @@ export const pricingConfig: PricingConfig = {
       id: 'whatsapp',
       label: 'Botón o integración de WhatsApp',
       description: 'Accesos directos con mensajes prearmados para que te escriban sin fricción.',
-      minUsd: 0,
-      maxUsd: 0,
+      minArs: 0,
+      maxArs: 0,
       noteWhenIncluded: 'Incluido sin cargo adicional en todos los proyectos.',
     },
     {
       id: 'cms',
       label: 'Panel para editar contenidos',
       description: 'Te permite actualizar textos, fotos, precios o novedades sin depender de programación.',
-      minUsd: 200,
-      maxUsd: 450,
+      minArs: 60000,
+      maxArs: 130000,
     },
     {
       id: 'booking',
       label: 'Reservas o turnos online',
       description: 'Flujo guiado para solicitar o agendar citas, mesas o reuniones según disponibilidad.',
-      minUsd: 150,
-      maxUsd: 350,
+      minArs: 50000,
+      maxArs: 110000,
     },
     {
       id: 'payments',
       label: 'Cobros online',
       description: 'Integración con medios de pago locales o internacionales para cobrar señas o compras.',
-      minUsd: 180,
-      maxUsd: 350,
+      minArs: 60000,
+      maxArs: 120000,
       complexityNote: 'El alcance final depende del medio de pago elegido y las reglas de facturación.',
     },
     {
       id: 'auth',
       label: 'Inicio de sesión de usuarios',
       description: 'Acceso privado para clientes o miembros del equipo con perfiles y permisos.',
-      minUsd: 200,
-      maxUsd: 400,
+      minArs: 70000,
+      maxArs: 140000,
       complexityNote: 'Al incorporar cuentas privadas conviene definir roles y seguridad en el diagnóstico.',
     },
     {
       id: 'english',
       label: 'Versión en inglés',
       description: 'Sitio preparado en dos idiomas para llegar también a clientes del exterior.',
-      minUsd: 100,
-      maxUsd: 250,
+      minArs: 40000,
+      maxArs: 85000,
     },
   ],
   timelines: [
@@ -177,11 +166,4 @@ export const pricingConfig: PricingConfig = {
       multiplier: 1.25,
     },
   ],
-  exchangeRate: {
-    enabled: false,
-    approved: false,
-    usdToArs: null,
-    referenceDate: '',
-    disclaimer: 'Conversión orientativa en pesos argentinos según tipo de cambio de referencia configurado.',
-  },
 };

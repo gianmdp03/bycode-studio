@@ -470,13 +470,13 @@ const structuredData = [
                 Referencias orientativas sin JavaScript
               </h3>
               <p class="mt-2 text-[var(--ink-muted)]">
-                Tu navegador tiene JavaScript desactivado, por lo que no se puede actualizar el cálculo en vivo. Acá tenés los rangos base ilustrativos en USD ({pricingConfig.approvalStatusNote}):
+                Tu navegador tiene JavaScript desactivado, por lo que no se puede actualizar el cálculo en vivo. Acá tenés los rangos base ilustrativos en pesos argentinos ({pricingConfig.approvalStatusNote}):
               </p>
               <ul class="mt-4 space-y-2 tabular-nums">
                 {pricingConfig.projectTypes.map((pt) => (
                   <li>
-                    <strong>{pt.label}:</strong> USD {pt.minUsd.toLocaleString('es-AR')} –{' '}
-                    {pt.maxUsd.toLocaleString('es-AR')}
+                    <strong>{pt.label}:</strong> $ {pt.minArs.toLocaleString('es-AR')} –{' '}
+                    {pt.maxArs.toLocaleString('es-AR')}
                   </li>
                 ))}
               </ul>

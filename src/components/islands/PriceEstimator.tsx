@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   pricingConfig,
-  type CurrencyCode,
   type FeatureId,
   type ProjectType,
   type TimelineId,
 } from '@/config/pricing';
-import { formatRange, isArsConversionAvailable } from '@/lib/currency';
+import { formatRange } from '@/lib/currency';
 import { calculateEstimate, isValidProjectType } from '@/lib/pricing';
 import { parseProjectTypeParam } from '@/lib/validation';
 import { buildEstimatorMessage, buildWhatsAppLink } from '@/lib/whatsapp';
@@ -26,12 +25,9 @@ export default function PriceEstimator() {
   const [projectType, setProjectType] = useState<ProjectType>(DEFAULT_PROJECT);
   const [selectedFeatures, setSelectedFeatures] = useState<FeatureId[]>([...DEFAULT_FEATURES]);
   const [timeline, setTimeline] = useState<TimelineId>(DEFAULT_TIMELINE);
-  const [currency, setCurrency] = useState<CurrencyCode>('USD');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [showPreview, setShowPreview] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
-
-  const arsAvailable = isArsConversionAvailable(pricingConfig.exchangeRate);
 
   useEffect(() => {
     setHydrated(true);
@@ -83,18 +79,16 @@ export default function PriceEstimator() {
           projectType,
           features: selectedFeatures,
           timeline,
-          currency: arsAvailable ? currency : 'USD',
         },
         pricingConfig
       ),
-    [projectType, selectedFeatures, timeline, currency, arsAvailable]
+    [projectType, selectedFeatures, timeline]
   );
 
   const [displayedRange, setDisplayedRange] = useState<string>(estimate.formattedRange);
-  const displayedValuesRef = useRef<{ min: number; max: number; currency: CurrencyCode }>({
+  const displayedValuesRef = useRef<{ min: number; max: number }>({
     min: estimate.min,
     max: estimate.max,
-    currency: estimate.currency,
   });
   const rafIdRef = useRef<number | null>(null);
 
@@ -102,7 +96,6 @@ export default function PriceEstimator() {
     const prev = displayedValuesRef.current;
     const targetMin = estimate.min;
     const targetMax = estimate.max;
-    const targetCurrency = estimate.currency;
 
     if (rafIdRef.current !== null) {
       window.cancelAnimationFrame(rafIdRef.current);
@@ -115,10 +108,9 @@ export default function PriceEstimator() {
 
     if (
       reducedMotion ||
-      prev.currency !== targetCurrency ||
       (prev.min === targetMin && prev.max === targetMax)
     ) {
-      displayedValuesRef.current = { min: targetMin, max: targetMax, currency: targetCurrency };
+      displayedValuesRef.current = { min: targetMin, max: targetMax };
       setDisplayedRange(estimate.formattedRange);
       return;
     }
@@ -136,13 +128,13 @@ export default function PriceEstimator() {
       const curMin = Math.round(startMin + (targetMin - startMin) * eased);
       const curMax = Math.round(startMax + (targetMax - startMax) * eased);
 
-      displayedValuesRef.current = { min: curMin, max: curMax, currency: targetCurrency };
+      displayedValuesRef.current = { min: curMin, max: curMax };
 
       if (progress < 1) {
-        setDisplayedRange(formatRange(curMin, Math.max(curMin, curMax), targetCurrency));
+        setDisplayedRange(formatRange(curMin, Math.max(curMin, curMax)));
         rafIdRef.current = window.requestAnimationFrame(tick);
       } else {
-        displayedValuesRef.current = { min: targetMin, max: targetMax, currency: targetCurrency };
+        displayedValuesRef.current = { min: targetMin, max: targetMax };
         setDisplayedRange(estimate.formattedRange);
         rafIdRef.current = null;
       }
@@ -156,7 +148,7 @@ export default function PriceEstimator() {
         rafIdRef.current = null;
       }
     };
-  }, [estimate.min, estimate.max, estimate.currency, estimate.formattedRange]);
+  }, [estimate.min, estimate.max, estimate.formattedRange]);
 
   const whatsappMessage = useMemo(() => buildEstimatorMessage(estimate), [estimate]);
   const whatsappLink = useMemo(() => buildWhatsAppLink(whatsappMessage), [whatsappMessage]);
@@ -172,7 +164,6 @@ export default function PriceEstimator() {
     setProjectType(DEFAULT_PROJECT);
     setSelectedFeatures([...DEFAULT_FEATURES]);
     setTimeline(DEFAULT_TIMELINE);
-    setCurrency('USD');
     setCopyStatus('idle');
   };
 
@@ -240,8 +231,7 @@ export default function PriceEstimator() {
                     <p class="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">{pt.summary}</p>
                   </div>
                   <p class="mt-3 text-xs font-medium text-[var(--ink)] tabular-nums">
-                    Base ilustrativa: USD {pt.minUsd.toLocaleString('es-AR')} –{' '}
-                    {pt.maxUsd.toLocaleString('es-AR')}
+                    Base ilustrativa: {formatRange(pt.minArs, pt.maxArs)}
                   </p>
                 </label>
               );
@@ -270,7 +260,7 @@ export default function PriceEstimator() {
               const checked = selectedFeatures.includes(feat.id);
               const isIncluded =
                 currentProjectConfig.includedFeatures.includes(feat.id) ||
-                (feat.minUsd === 0 && feat.maxUsd === 0);
+                (feat.minArs === 0 && feat.maxArs === 0);
 
               return (
                 <label
@@ -302,8 +292,7 @@ export default function PriceEstimator() {
                       <span class="text-[var(--wa-text)]">Incluida sin cargo adicional</span>
                     ) : (
                       <span class="text-[var(--ink-muted)]">
-                        + USD {feat.minUsd.toLocaleString('es-AR')} –{' '}
-                        {feat.maxUsd.toLocaleString('es-AR')}
+                        + {formatRange(feat.minArs, feat.maxArs)}
                       </span>
                     )}
                   </p>
@@ -384,29 +373,6 @@ export default function PriceEstimator() {
           )}
         </div>
 
-        {arsAvailable && (
-          <div class="mt-4 flex items-center justify-between gap-3">
-            <span class="text-xs font-medium text-[var(--contrast-muted)]">Moneda</span>
-            <div class="inline-flex rounded-lg border border-white/20 p-0.5" role="group" aria-label="Selector de moneda">
-              {(['USD', 'ARS'] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={currency === code}
-                  onClick={() => setCurrency(code)}
-                  class={`min-h-[34px] rounded-md px-3 text-xs font-semibold ${
-                    currency === code
-                      ? 'bg-[#F5F4F0] text-[#111315]'
-                      : 'text-[#F5F4F0] hover:bg-white/10'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         <div class="mt-6">
           <p class="text-xs font-medium uppercase tracking-wider text-[var(--contrast-muted)]">
             Rango orientativo ({estimate.currency})
@@ -421,12 +387,6 @@ export default function PriceEstimator() {
           >
             {displayedRange}
           </p>
-          {arsAvailable && currency === 'ARS' && pricingConfig.exchangeRate.referenceDate && (
-            <p class="mt-1.5 text-xs text-[var(--contrast-muted)]">
-              {pricingConfig.exchangeRate.disclaimer} Referencia:{' '}
-              {pricingConfig.exchangeRate.referenceDate}.
-            </p>
-          )}
         </div>
 
         <dl class="mt-6 space-y-3 border-t border-[var(--contrast-border)] pt-5 text-sm">
@@ -449,7 +409,7 @@ export default function PriceEstimator() {
                       <span class="shrink-0 text-xs text-[var(--contrast-muted)] tabular-nums">
                         {item.included
                           ? 'Incluida'
-                          : `+ ${item.minAmount.toLocaleString('es-AR')}–${item.maxAmount.toLocaleString('es-AR')}`}
+                          : `+ ${formatRange(item.minAmount, item.maxAmount)}`}
                       </span>
                     </li>
                   ))}

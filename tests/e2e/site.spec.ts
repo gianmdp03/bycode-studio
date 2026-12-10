@@ -51,18 +51,18 @@ test.describe('Presupuestador interactivo (isla Preact)', () => {
     await estimator.scrollIntoViewIfNeeded();
     await expect(estimator).toHaveAttribute('data-hydrated', 'true');
 
-    // Default: business (450-850) + whatsapp (0) + normal (1.0)
+    // Default: business (380.000-560.000) + whatsapp (0) + normal (1.0)
     const range = page.getByTestId('estimator-range');
-    await expect(range).toContainText('USD 450 – 850');
+    await expect(range).toContainText('$ 380.000 – 560.000');
 
-    // Select CMS (+200-450) and booking (+150-350) -> 800-1.650
+    // Select CMS (+60.000-130.000) and booking (+50.000-110.000) -> 490.000-800.000
     await estimator.getByLabel(/Panel para editar contenidos/i).check();
     await estimator.getByLabel(/Reservas o turnos online/i).check();
-    await expect(range).toContainText('USD 800 – 1.650');
+    await expect(range).toContainText('$ 490.000 – 800.000');
 
-    // Switch to priority (x1.25 -> 1.000 - 2.075 rounded to step 25: 1650*1.25=2062.5 -> 2075)
+    // Switch to priority (x1.25 -> 615.000 - 1.000.000 rounded to step 5.000)
     await estimator.getByLabel(/Prioridad o urgencia/i).check();
-    await expect(range).toContainText('USD 1.000 – 2.075');
+    await expect(range).toContainText('$ 615.000 – 1.000.000');
 
     // Open preview and verify dynamic content matches selection
     await estimator.getByRole('button', { name: /Ver mensaje que se enviará/i }).click();
@@ -70,11 +70,11 @@ test.describe('Presupuestador interactivo (isla Preact)', () => {
     await expect(preview).toContainText('Web para mi negocio');
     await expect(preview).toContainText('Panel para editar contenidos');
     await expect(preview).toContainText('Prioridad o urgencia');
-    await expect(preview).toContainText('USD 1.000 – 2.075');
+    await expect(preview).toContainText('$ 615.000 – 1.000.000');
 
     // Reset restores defaults
     await page.getByTestId('estimator-reset-btn').click();
-    await expect(range).toContainText('USD 450 – 850');
+    await expect(range).toContainText('$ 380.000 – 560.000');
   });
 
   test('preselecciona categoría desde el servicio incluso antes de hidratar', async ({ page }) => {
@@ -83,14 +83,14 @@ test.describe('Presupuestador interactivo (isla Preact)', () => {
 
     const estimator = page.getByTestId('price-estimator');
     await expect(estimator).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByTestId('estimator-range')).toContainText('USD 1.500 – 3.500');
+    await expect(page.getByTestId('estimator-range')).toContainText('$ 1.300.000 – 2.300.000');
   });
 
   test('preselecciona categoría desde parámetro de URL directo', async ({ page }) => {
     await page.goto('/?proyecto=catalog#presupuestador');
     const estimator = page.getByTestId('price-estimator');
     await expect(estimator).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByTestId('estimator-range')).toContainText('USD 700 – 1.400');
+    await expect(page.getByTestId('estimator-range')).toContainText('$ 600.000 – 950.000');
   });
 });
 

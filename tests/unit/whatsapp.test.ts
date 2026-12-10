@@ -46,7 +46,7 @@ describe('Helper de WhatsApp (src/lib/whatsapp.ts)', () => {
     assert.match(text, /Web para mi negocio/);
     assert.match(text, /Panel para editar contenidos/);
     assert.match(text, /Reservas o turnos online/);
-    assert.match(text, /USD 800 – 1\.650/);
+    assert.match(text, /\$ 490\.000 – 800\.000/);
 
     const emptyFeaturesEstimate = calculateEstimate({
       projectType: 'landing',
