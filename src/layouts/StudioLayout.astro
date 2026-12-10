@@ -1,0 +1,114 @@
+---
+import SeoHead from '@/components/common/SeoHead.astro';
+import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
+import { siteConfig } from '@/config/site';
+import '@/styles/studio.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
+}
+
+const {
+  title = siteConfig.seo.defaultTitle,
+  description = siteConfig.seo.defaultDescription,
+  canonicalPath = '/',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.htmlLang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogImagePath="/og/studio.png"
+      ogImageAlt="Bycode Studio — Desarrollo web, aplicaciones y sistemas a medida"
+      noindex={noindex}
+      themeColor="#F5F4F0"
+      preloadFonts={[
+        '/fonts/studio/bricolage-grotesque-latin.woff2',
+        '/fonts/studio/onest-latin.woff2',
+      ]}
+      jsonLd={jsonLd}
+    />
+    <ThemeInitScript defaultTheme="light" />
+  </head>
+  <body>
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--btn-ink-bg)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--btn-ink-text)]"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <slot />
+
+    <script>
+      import { initScrollReveals } from '@/scripts/reveal';
+      import { initThemeToggle } from '@/scripts/theme';
+      import { bindCopyMessageButtons } from '@/scripts/whatsapp-fallback';
+
+      initThemeToggle();
+      initScrollReveals();
+      bindCopyMessageButtons();
+
+      const menuBtn = document.getElementById('studio-menu-toggle');
+      const mobileNav = document.getElementById('studio-mobile-nav');
+      if (menuBtn && mobileNav) {
+        const closeMenu = () => {
+          mobileNav.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        };
+        menuBtn.addEventListener('click', () => {
+          const isOpen = !mobileNav.hasAttribute('hidden');
+          if (isOpen) closeMenu();
+          else {
+            mobileNav.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
+            closeMenu();
+            menuBtn.focus();
+          }
+        });
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-preselect-project]').forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+          const projectType = trigger.getAttribute('data-preselect-project');
+          if (!projectType) return;
+          (window as unknown as { __BYCODE_PRESELECT__?: string }).__BYCODE_PRESELECT__ = projectType;
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('proyecto', projectType);
+            url.hash = 'presupuestador';
+            window.history.replaceState({}, '', url.toString());
+          } catch {
+            // ignore URL errors
+          }
+          window.dispatchEvent(
+            new CustomEvent('bycode:select-project', { detail: { projectType } })
+          );
+          const target = document.getElementById('presupuestador');
+          if (target) {
+            event.preventDefault();
+            target.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

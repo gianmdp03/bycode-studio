@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+/* Isolated local variable fonts for Tostadero Bruma (/demos/gastronomia) */
+@font-face {
+  font-family: "Bitter";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/gastronomia/bitter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bitter";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/gastronomia/bitter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Karla";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/gastronomia/karla-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Karla";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/gastronomia/karla-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-display: "Bitter", Georgia, serif;
+  --font-sans: "Karla", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Light theme (default) — Sun-baked Parchment, Roasted Caramel & Pistachio Leaf */
+:root {
+  --bg: #FBF5EC;
+  --bg-header: rgba(251, 245, 236, 0.96);
+  --surface: #FFFDF9;
+  --warm: #F2E7D5;
+  --warm-band: #F5ECDD;
+  --ink: #231710;
+  --muted: #5B463A;
+  --border: #DECDB5;
+  --border-subtle: #EFE3D2;
+  --primary: #9E3E14;
+  --primary-hover: #7E300E;
+  --primary-ink: #FFFDF9;
+  --primary-text: #9E3E14;
+  --secondary: #2E4A33;
+  --secondary-ink: #FFFDF9;
+  --secondary-text: #2E4A33;
+  --input-bg: #FBF5EC;
+  --input-border: #C9B396;
+  --error: #991B1B;
+  --result-bg: #EDF4EE;
+  --result-border: #2E4A33;
+  --dark-band-bg: #231710;
+  --dark-band-ink: #FBF5EC;
+  --dark-band-muted: #D6C5B2;
+  --footer-bg: #1A110C;
+  --focus-ring: #9E3E14;
+}
+
+/* Dark theme — Warm Evening Espresso Roastery (verified WCAG AA >= 4.8:1) */
+:root[data-theme="dark"] {
+  --bg: #17110D;
+  --bg-header: rgba(23, 17, 13, 0.96);
+  --surface: #211813;
+  --warm: #2B2019;
+  --warm-band: #1D1510;
+  --ink: #FBF3E8;
+  --muted: #D5C2AE;
+  --border: #3E2F25;
+  --border-subtle: #31251D;
+  --primary: #BA4E1F;
+  --primary-hover: #9E3E14;
+  --primary-ink: #FFFDF9;
+  --primary-text: #F29B6B;
+  --secondary: #2E5A38;
+  --secondary-ink: #FFFDF9;
+  --secondary-text: #9AD3A5;
+  --input-bg: #17110D;
+  --input-border: #554134;
+  --error: #FCA5A5;
+  --result-bg: #1A2B1D;
+  --result-border: #4D8058;
+  --dark-band-bg: #120D09;
+  --dark-band-ink: #FBF3E8;
+  --dark-band-muted: #D5C2AE;
+  --footer-bg: #0E0A07;
+  --focus-ring: #F29B6B;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 6rem;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .gastro-dark :focus-visible {
+    outline-color: #F2C99B;
+  }
+
+  a, button, summary, input, select, textarea {
+    touch-action: manipulation;
+  }
+}
+
+.gastro-container {
+  width: 100%;
+  max-width: 1220px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 44px);
+}
+
+.gastro-section {
+  padding-block: clamp(68px, 8.5vw, 116px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.motion-btn {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-btn:hover {
+  transform: translateY(-1px);
+}
+.motion-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.menu-item[hidden] {
+  display: none !important;
+}
+
+/* Filter chip states (unified for light & dark mode) */
+.filter-chip {
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+.filter-chip:hover {
+  border-color: var(--primary-text);
+}
+.filter-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-btn {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+}

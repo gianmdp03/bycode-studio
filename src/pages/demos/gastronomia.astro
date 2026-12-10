@@ -1,0 +1,726 @@
+---
+import { Picture } from 'astro:assets';
+import GastronomiaLayout from '@/layouts/GastronomiaLayout.astro';
+import DemoBanner from '@/components/common/DemoBanner.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import {
+  gastroCategories,
+  gastroContent,
+  gastroMenuItems,
+} from '@/content/es/gastronomia';
+import { siteConfig } from '@/config/site';
+import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
+
+import heroRoasteryImg from '@/assets/gastronomia/hero-roastery.jpg';
+import roasteryCraftImg from '@/assets/gastronomia/roastery-craft.jpg';
+import croissantImg from '@/assets/gastronomia/item-croissant.jpg';
+import limonadaImg from '@/assets/gastronomia/item-limonada.jpg';
+import medialunasImg from '@/assets/gastronomia/item-medialunas.jpg';
+
+const dedicatedPhotos: Record<string, typeof croissantImg> = {
+  croissant: croissantImg,
+  limonada: limonadaImg,
+  medialunas: medialunasImg,
+};
+
+function formatPriceArs(price: number): string {
+  return `$ ${new Intl.NumberFormat('es-AR').format(price)}`;
+}
+---
+
+<GastronomiaLayout>
+  <DemoBanner
+    demoName="Tostadero Bruma"
+    sector="gastronomía y comercio"
+    projectType="catalog"
+  />
+
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
+    <div class="gastro-container flex min-h-[72px] items-center justify-between gap-4">
+      <a href="#contenido-gastronomia" class="inline-flex items-center gap-2.5 text-[var(--ink)] no-underline">
+        <span
+          aria-hidden="true"
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] font-display text-lg font-bold text-[var(--primary-ink)]"
+        >
+          B
+        </span>
+        <span>
+          <strong class="block font-display text-lg font-bold leading-tight text-[var(--ink)]">
+            {gastroContent.brandName}
+          </strong>
+          <span class="block text-xs text-[var(--muted)]">{gastroContent.tagline}</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navegación de Tostadero Bruma" class="hidden items-center gap-7 md:flex">
+        {gastroContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-[var(--ink)] no-underline hover:text-[var(--primary-text)]"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <ThemeToggle variant="gastronomia" />
+
+        <a
+          href="#carta"
+          class="motion-btn hidden min-h-[44px] items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)] sm:inline-flex"
+        >
+          Ver carta
+        </a>
+
+        <button
+          id="gastro-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="gastro-mobile-nav"
+          aria-label="Abrir menú de Tostadero Bruma"
+          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] md:hidden"
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="gastro-mobile-nav"
+      aria-label="Navegación móvil de Tostadero Bruma"
+      hidden
+      class="border-t border-[var(--border)] bg-[var(--surface)] md:hidden"
+    >
+      <div class="gastro-container flex flex-col gap-1 py-4">
+        {gastroContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-[var(--ink)] no-underline hover:bg-[var(--warm)]"
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido-gastronomia">
+    <!-- Hero -->
+    <section class="border-b border-[var(--border)] py-12 sm:py-16 lg:py-20">
+      <div class="gastro-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div class="lg:col-span-6">
+            <h1 class="font-display text-3xl font-bold text-[var(--ink)] sm:text-5xl lg:text-[3.05rem] lg:leading-[1.12]">
+              {gastroContent.hero.headline}
+            </h1>
+            <p class="mt-5 max-w-[58ch] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              {gastroContent.hero.subheadline}
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#carta"
+                class="motion-btn inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[var(--primary)] px-6 py-3 text-sm font-semibold text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)] sm:text-base"
+              >
+                {gastroContent.hero.primaryCta}
+              </a>
+              <a
+                href="#reservas"
+                class="motion-btn inline-flex min-h-[48px] items-center justify-center rounded-lg border border-[var(--ink)] bg-transparent px-6 py-3 text-sm font-semibold text-[var(--ink)] no-underline hover:bg-[var(--warm)] sm:text-base"
+              >
+                {gastroContent.hero.secondaryCta}
+              </a>
+            </div>
+
+            <p class="mt-7 inline-flex items-center gap-2 rounded-full bg-[var(--secondary)] px-4 py-1.5 text-xs font-medium text-[var(--secondary-ink)]">
+              <span aria-hidden="true" class="h-2 w-2 rounded-full bg-[#D8F3DC]" />
+              {gastroContent.hero.hoursPill}
+            </p>
+          </div>
+
+          <div class="lg:col-span-6">
+            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--warm)]">
+              <Picture
+                src={heroRoasteryImg}
+                formats={['avif', 'webp']}
+                widths={[480, 768, 1200]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                alt="Mesa de roble en Tostadero Bruma con flat white recién servido, croissants dorados y pan de masa madre"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="aspect-[4/3] w-full object-cover"
+              />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story -->
+    <section id="propuesta" class="gastro-section border-b border-[var(--border)] bg-[var(--surface)]">
+      <div class="gastro-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div class="lg:col-span-5">
+            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--warm)]">
+              <Picture
+                src={roasteryCraftImg}
+                formats={['avif', 'webp']}
+                widths={[480, 768, 1080]}
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                alt="Granos de café de especialidad recién tostados enfriándose en bandeja de bronce"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/3] w-full object-cover"
+              />
+            </figure>
+          </div>
+
+          <div class="lg:col-span-7">
+            <h2 class="font-display text-3xl font-bold text-[var(--ink)] sm:text-4xl">
+              {gastroContent.story.heading}
+            </h2>
+            <p class="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--muted)]">
+              {gastroContent.story.body}
+            </p>
+
+            <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+              {gastroContent.story.pillars.map((p) => (
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+                  <h3 class="font-display text-base font-bold text-[var(--ink)]">{p.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{p.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Menu Catalog -->
+    <section id="carta" class="gastro-section border-b border-[var(--border)]">
+      <div class="gastro-container">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-2xl">
+            <h2 class="font-display text-3xl font-bold text-[var(--ink)] sm:text-4xl">
+              Nuestra carta del día
+            </h2>
+            <p class="mt-3 text-base text-[var(--muted)]">
+              Filtrá por categoría para recorrer opciones de barra, pastelería y platos salados. Precios en pesos argentinos estrictamente ilustrativos.
+            </p>
+          </div>
+          <p
+            id="gastro-filter-status"
+            role="status"
+            aria-live="polite"
+            class="m-0 text-sm font-semibold text-[var(--secondary-text)] tabular-nums"
+          >
+            Mostrando {gastroMenuItems.length} productos (todas las categorías)
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Filtrar carta por categoría"
+          class="mt-8 flex flex-wrap items-center gap-2.5"
+        >
+          <button
+            type="button"
+            data-filter-cat="all"
+            aria-pressed="true"
+            class="filter-chip motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-5 py-2 text-sm font-semibold"
+          >
+            Todos ({gastroMenuItems.length})
+          </button>
+
+          {gastroCategories.map((cat) => {
+            const count = gastroMenuItems.filter((item) => item.category === cat.id).length;
+            return (
+              <button
+                type="button"
+                data-filter-cat={cat.id}
+                aria-pressed="false"
+                class="filter-chip motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-full px-5 py-2 text-sm font-semibold"
+              >
+                {cat.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        <div id="gastro-menu-grid" class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {gastroMenuItems.map((item) => {
+            const photo = dedicatedPhotos[item.imageKey];
+            const inquiry = buildWhatsAppLink(
+              buildDemoInquiryMessage({
+                demoName: 'Tostadero Bruma',
+                sector: 'gastronomía y comercio',
+                detailLines: [
+                  `Consulta de ejemplo sobre producto de la carta:`,
+                  `- Producto: ${item.name}`,
+                  `- Categoría: ${item.categoryLabel}`,
+                  `- Precio ilustrativo: ${formatPriceArs(item.priceArs)}`,
+                ],
+              })
+            );
+
+            return (
+              <article
+                class="menu-item flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+                data-category={item.category}
+              >
+                <div class={photo ? 'grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start' : ''}>
+                  {photo && (
+                    <div class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--warm)] sm:col-span-4">
+                      <Picture
+                        src={photo}
+                        formats={['avif', 'webp']}
+                        widths={[320, 560]}
+                        sizes="(max-width: 640px) 100vw, 180px"
+                        alt={`Fotografía editorial de ${item.name} en Tostadero Bruma`}
+                        loading="lazy"
+                        decoding="async"
+                        class="aspect-[4/3] w-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div class={photo ? 'sm:col-span-8' : ''}>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-semibold text-[var(--primary-text)]">{item.categoryLabel}</span>
+                      {item.tag && (
+                        <span class="rounded-full bg-[var(--warm)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink)]">
+                          {item.tag}
+                        </span>
+                      )}
+                    </div>
+
+                    <div class="mt-2 flex items-baseline justify-between gap-4">
+                      <h3 class="font-display text-xl font-bold text-[var(--ink)]">{item.name}</h3>
+                      <p class="m-0 shrink-0 font-display text-lg font-bold text-[var(--ink)] tabular-nums">
+                        {formatPriceArs(item.priceArs)}
+                      </p>
+                    </div>
+
+                    <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.description}</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3.5">
+                  <span class="text-xs text-[var(--muted)]">Precio ilustrativo de demo</span>
+
+                  {inquiry.configured && inquiry.url ? (
+                    <a
+                      href={inquiry.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex min-h-[38px] items-center text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                    >
+                      Consultar producto (demo) →
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      data-copy-message={inquiry.message}
+                      data-feedback-target={`prod-fb-${item.id}`}
+                      class="inline-flex min-h-[38px] cursor-pointer items-center bg-transparent text-sm font-semibold text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                    >
+                      Consultar producto (copiar demo)
+                    </button>
+                  )}
+                </div>
+                <p
+                  id={`prod-fb-${item.id}`}
+                  role="status"
+                  aria-live="polite"
+                  class="m-0 text-xs font-medium text-[var(--secondary-text)]"
+                />
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulated Table Reservation -->
+    <section id="reservas" class="gastro-section border-b border-[var(--border)] bg-[var(--warm-band)]">
+      <div class="gastro-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="font-display text-3xl font-bold text-[var(--ink)] sm:text-4xl">
+              Reservá una mesa (simulación)
+            </h2>
+            <p class="mt-4 text-base text-[var(--muted)]">
+              Para grupos, desayunos largos o meriendas de fin de semana podés probar cómo funciona una solicitud de reserva simple y sin registro obligatorio.
+            </p>
+            <div class="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">
+              <p class="m-0 font-semibold text-[var(--ink)]">Acerca de esta demostración</p>
+              <p class="mt-2 leading-relaxed">
+                El formulario valida fechas válidas (no acepta días pasados) y cantidad de personas, pero no confirma disponibilidad real ni genera una reserva en un local existente.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form
+              id="gastro-reserve-form"
+              novalidate
+              data-wa-number={siteConfig.whatsappNumber}
+              class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+            >
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="gastro-personas" class="block text-sm font-semibold text-[var(--ink)]">
+                    Cantidad de personas *
+                  </label>
+                  <select
+                    id="gastro-personas"
+                    name="personas"
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    <option value="2">2 personas</option>
+                    <option value="3">3 personas</option>
+                    <option value="4">4 personas</option>
+                    <option value="6">6 personas</option>
+                    <option value="8">8 personas</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="gastro-fecha" class="block text-sm font-semibold text-[var(--ink)]">
+                    Fecha deseada *
+                  </label>
+                  <input
+                    id="gastro-fecha"
+                    name="fecha"
+                    type="date"
+                    required
+                    aria-describedby="gastro-fecha-error"
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  />
+                  <p id="gastro-fecha-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-[var(--error)]" />
+                </div>
+
+                <div>
+                  <label for="gastro-franja" class="block text-sm font-semibold text-[var(--ink)]">
+                    Franja horaria *
+                  </label>
+                  <select
+                    id="gastro-franja"
+                    name="franja"
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    <option value="Desayuno (8:30 a 11:30)">Desayuno (8:30 a 11:30)</option>
+                    <option value="Brunch / Mediodía (11:30 a 14:30)">Brunch / Mediodía (11:30 a 14:30)</option>
+                    <option value="Merienda (16:00 a 19:30)">Merienda (16:00 a 19:30)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="gastro-nombre" class="block text-sm font-semibold text-[var(--ink)]">
+                    Tu nombre *
+                  </label>
+                  <input
+                    id="gastro-nombre"
+                    name="nombre"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Ej.: Lucas Herrera"
+                    aria-describedby="gastro-nombre-error"
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  />
+                  <p id="gastro-nombre-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-[var(--error)]" />
+                </div>
+              </div>
+
+              <div class="mt-6">
+                <button
+                  type="submit"
+                  class="motion-btn inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-lg bg-[var(--primary)] px-6 py-3 text-base font-semibold text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                >
+                  Simular solicitud de reserva
+                </button>
+              </div>
+
+              <div
+                id="gastro-reserve-result"
+                hidden
+                aria-live="polite"
+                class="mt-6 rounded-xl border border-[var(--result-border)] bg-[var(--result-bg)] p-5 text-sm text-[var(--ink)]"
+              >
+                <p class="m-0 font-display text-lg font-bold text-[var(--ink)]">
+                  Solicitud de reserva de demostración lista
+                </p>
+                <p id="gastro-reserve-summary" class="mt-2 text-[var(--muted)]" />
+                <p class="mt-2 text-xs text-[var(--muted)]">
+                  Esta acción es una demostración de Bycode Studio y no confirma una mesa real.
+                </p>
+                <div id="gastro-reserve-actions" class="mt-4 flex flex-wrap gap-3" />
+                <p id="gastro-reserve-copy-fb" role="status" aria-live="polite" class="mt-2 text-xs font-medium text-[var(--secondary-text)]" />
+              </div>
+
+              <noscript>
+                <p class="mt-4 rounded-lg bg-[var(--warm)] p-3.5 text-sm text-[var(--ink)]">
+                  Con JavaScript desactivado podés ver toda la carta completa y nuestros horarios. Activá JavaScript para probar el filtro interactivo y la reserva simulada.
+                </p>
+              </noscript>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hours & Illustrative Location -->
+    <section id="visitanos" class="gastro-section gastro-dark bg-[var(--dark-band-bg)] text-[var(--dark-band-ink)]">
+      <div class="gastro-container">
+        <div class="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-center">
+          <div class="md:col-span-6">
+            <h2 class="font-display text-3xl font-bold text-[var(--dark-band-ink)] sm:text-4xl">
+              {gastroContent.hoursAndLocation.heading}
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-[var(--dark-band-muted)] sm:text-base">
+              {gastroContent.hoursAndLocation.locationNote}
+            </p>
+            <div class="mt-6">
+              <a
+                href="/?proyecto=catalog#presupuestador"
+                class="motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[#FBF5EC] px-5 py-2.5 text-sm font-semibold text-[#231710] no-underline hover:bg-[#F2E7D5]"
+              >
+                Quiero una web con carta interactiva
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-6">
+            <dl class="divide-y divide-white/15 rounded-2xl border border-white/15 bg-white/5 p-6 text-sm sm:text-base">
+              {gastroContent.hoursAndLocation.schedule.map((row) => (
+                <div class="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+                  <dt class="font-semibold text-[var(--dark-band-ink)]">{row.days}</dt>
+                  <dd class="m-0 text-[var(--dark-band-muted)]">{row.hours}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gastro-dark border-t border-white/10 bg-[var(--footer-bg)] text-[var(--dark-band-muted)]">
+    <div class="gastro-container flex flex-col gap-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <strong class="font-display text-lg text-[var(--dark-band-ink)]">{gastroContent.brandName}</strong>
+        <p class="mt-1 text-xs">
+          Demo interactiva de gastronomía y comercio diseñada por Bycode Studio. Marca, carta y precios ilustrativos.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5">
+        <a href="/" class="text-[var(--dark-band-ink)] underline underline-offset-4 hover:opacity-80">
+          Volver a Bycode Studio
+        </a>
+        <a href="/demos/salud" class="text-[var(--dark-band-muted)] no-underline hover:text-[var(--dark-band-ink)]">
+          Demo Salud
+        </a>
+        <a href="/demos/profesional" class="text-[var(--dark-band-muted)] no-underline hover:text-[var(--dark-band-ink)]">
+          Demo Profesional
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import { initThemeToggle } from '@/scripts/theme';
+    import {
+      sanitizeText,
+      validateFutureOrTodayDate,
+      validatePartySize,
+      validatePersonName,
+    } from '@/lib/validation';
+    import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
+    import {
+      bindCopyMessageButtons,
+      copyMessageToClipboard,
+    } from '@/scripts/whatsapp-fallback';
+
+    initThemeToggle();
+    bindCopyMessageButtons();
+
+    const menuBtn = document.getElementById('gastro-menu-toggle');
+    const mobileNav = document.getElementById('gastro-mobile-nav');
+    if (menuBtn && mobileNav) {
+      const close = () => {
+        mobileNav.setAttribute('hidden', '');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      };
+      menuBtn.addEventListener('click', () => {
+        const open = !mobileNav.hasAttribute('hidden');
+        if (open) close();
+        else {
+          mobileNav.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
+          close();
+          menuBtn.focus();
+        }
+      });
+    }
+
+    // Native TypeScript Category Filters (theme-aware via CSS [aria-pressed="true"])
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]')
+    );
+    const menuCards = Array.from(document.querySelectorAll<HTMLElement>('.menu-item'));
+    const statusEl = document.getElementById('gastro-filter-status');
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-filter-cat') ?? 'all';
+        let visibleCount = 0;
+
+        menuCards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const match = chosen === 'all' || cat === chosen;
+          if (match) {
+            card.removeAttribute('hidden');
+            visibleCount++;
+          } else {
+            card.setAttribute('hidden', '');
+          }
+        });
+
+        filterButtons.forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+
+        if (statusEl) {
+          const cleanLabel = (btn.textContent ?? '').replace(/\s*\(\d+\)\s*$/, '').trim();
+          statusEl.textContent =
+            chosen === 'all'
+              ? `Mostrando ${visibleCount} productos (todas las categorías)`
+              : `Mostrando ${visibleCount} productos en ${cleanLabel}`;
+        }
+      });
+    });
+
+    const dateInput = document.getElementById('gastro-fecha') as HTMLInputElement | null;
+    if (dateInput) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayIso = `${yyyy}-${mm}-${dd}`;
+      dateInput.min = todayIso;
+      if (!dateInput.value) {
+        dateInput.value = todayIso;
+      }
+    }
+
+    const form = document.getElementById('gastro-reserve-form') as HTMLFormElement | null;
+    const nameInput = document.getElementById('gastro-nombre') as HTMLInputElement | null;
+    const nameErr = document.getElementById('gastro-nombre-error');
+    const dateErr = document.getElementById('gastro-fecha-error');
+    const resultBox = document.getElementById('gastro-reserve-result');
+    const summaryEl = document.getElementById('gastro-reserve-summary');
+    const actionsEl = document.getElementById('gastro-reserve-actions');
+    const copyFb = document.getElementById('gastro-reserve-copy-fb');
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!dateInput || !nameInput || !nameErr || !dateErr || !resultBox || !summaryEl || !actionsEl)
+        return;
+
+      let firstInvalid: HTMLElement | null = null;
+
+      const dateCheck = validateFutureOrTodayDate(dateInput.value);
+      if (!dateCheck.valid) {
+        dateErr.textContent = dateCheck.error ?? 'Elegí una fecha válida.';
+        dateErr.classList.remove('hidden');
+        dateInput.setAttribute('aria-invalid', 'true');
+        firstInvalid = firstInvalid ?? dateInput;
+      } else {
+        dateErr.classList.add('hidden');
+        dateInput.removeAttribute('aria-invalid');
+      }
+
+      const cleanName = sanitizeText(nameInput.value, 80);
+      const nameCheck = validatePersonName(cleanName);
+      if (!nameCheck.valid) {
+        nameErr.textContent = nameCheck.error ?? 'Ingresá tu nombre.';
+        nameErr.classList.remove('hidden');
+        nameInput.setAttribute('aria-invalid', 'true');
+        firstInvalid = firstInvalid ?? nameInput;
+      } else {
+        nameErr.classList.add('hidden');
+        nameInput.removeAttribute('aria-invalid');
+      }
+
+      const personasNum = Number(
+        (document.getElementById('gastro-personas') as HTMLSelectElement)?.value ?? '2'
+      );
+      const partyCheck = validatePartySize(personasNum);
+
+      if (firstInvalid || !partyCheck.valid) {
+        firstInvalid?.focus();
+        return;
+      }
+
+      const franja = (document.getElementById('gastro-franja') as HTMLSelectElement)?.value ?? '';
+
+      summaryEl.textContent = `Reserva de ejemplo a nombre de ${cleanName} · ${personasNum} personas · Fecha: ${dateInput.value} · Franja: ${franja}.`;
+
+      const message = buildDemoInquiryMessage({
+        demoName: 'Tostadero Bruma',
+        sector: 'gastronomía y comercio',
+        detailLines: [
+          'Reserva simulada desde la demo:',
+          `- Nombre de prueba: ${cleanName}`,
+          `- Comensales: ${personasNum}`,
+          `- Fecha elegida: ${dateInput.value}`,
+          `- Franja horaria: ${franja}`,
+        ],
+      });
+
+      const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
+      actionsEl.innerHTML = '';
+      if (copyFb) copyFb.textContent = '';
+
+      if (wa.configured && wa.url) {
+        const a = document.createElement('a');
+        a.href = wa.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className =
+          'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] no-underline hover:opacity-90';
+        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+        actionsEl.appendChild(a);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] hover:opacity-90';
+        btn.textContent = 'Copiar mensaje de reserva demo para Bycode Studio';
+        btn.addEventListener('click', async () => {
+          const ok = await copyMessageToClipboard(wa.message);
+          if (copyFb) {
+            copyFb.textContent = ok
+              ? 'Mensaje copiado. Cuando se configure el WhatsApp definitivo en src/config/site.ts, abrirá el chat con Bycode Studio.'
+              : 'No se pudo copiar automáticamente.';
+          }
+        });
+        actionsEl.appendChild(btn);
+      }
+
+      resultBox.removeAttribute('hidden');
+    });
+  </script>
+</GastronomiaLayout>

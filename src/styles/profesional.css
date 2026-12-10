@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* Isolated local variable fonts for Estudio Surco (/demos/profesional) */
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/profesional/bodoni-moda-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bodoni Moda";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/profesional/bodoni-moda-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/profesional/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/profesional/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-display: "Bodoni Moda", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark theme (natural default for Estudio Surco) — Cohesive Basalt, Obsidian & Terracotta */
+:root,
+:root[data-theme="dark"] {
+  --bg: #141312;
+  --bg-header: rgba(20, 19, 18, 0.96);
+  --surface: #1D1B19;
+  --band-bg: #1B1917;
+  --band-border: #33302B;
+  --ink: #F4F1EA;
+  --ink-soft: #DCD7CD;
+  --muted: #B9B3A8;
+  --border: #33302B;
+  --border-input: #4D4841;
+  --accent: #E27952;
+  --accent-btn-bg: #E27952;
+  --accent-btn-hover: #EE8B66;
+  --accent-btn-ink: #141312;
+  --btn-primary-bg: #F4F1EA;
+  --btn-primary-ink: #141312;
+  --btn-outline-border: #5C564E;
+  --error: #FCA5A5;
+  --dialog-bg: #1A1816;
+  --dialog-border: #3F3A34;
+  --footer-bg: #0E0D0C;
+  --focus-ring: #E27952;
+}
+
+/* Light theme — Daylight Travertine Limestone & Deep Kiln Terracotta (verified WCAG AA) */
+:root[data-theme="light"] {
+  --bg: #F5F2EB;
+  --bg-header: rgba(245, 242, 235, 0.96);
+  --surface: #FCFBF8;
+  --band-bg: #EAE4D8;
+  --band-border: #CEC6B7;
+  --ink: #161513;
+  --ink-soft: #2E2B27;
+  --muted: #4E4A44;
+  --border: #CFC8BA;
+  --border-input: #ADA496;
+  --accent: #A8431F;
+  --accent-btn-bg: #A8431F;
+  --accent-btn-hover: #8C3617;
+  --accent-btn-ink: #FFFFFF;
+  --btn-primary-bg: #161513;
+  --btn-primary-ink: #F5F2EB;
+  --btn-outline-border: #6D665C;
+  --error: #991B1B;
+  --dialog-bg: #FCFBF8;
+  --dialog-border: #C9C1B2;
+  --footer-bg: #E6E0D4;
+  --focus-ring: #A8431F;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 6rem;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.62;
+    overflow-x: clip;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    line-height: 1.04;
+  }
+
+  h3, h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+
+  ::selection {
+    background-color: var(--accent-btn-bg);
+    color: var(--accent-btn-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  a, button, summary, input, select, textarea {
+    touch-action: manipulation;
+  }
+}
+
+.pro-container {
+  width: 100%;
+  max-width: 1260px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 52px);
+}
+
+.pro-section {
+  padding-block: clamp(76px, 9.5vw, 136px);
+}
+
+.motion-btn {
+  transition-property: transform, opacity;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-btn:hover {
+  transform: translateY(-1px);
+}
+
+.project-media {
+  transition-property: transform, opacity;
+  transition-duration: 360ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .project-media {
+  transform: scale(1.025);
+}
+
+dialog.pro-dialog {
+  padding: 0;
+  border: 1px solid var(--dialog-border);
+  background-color: var(--dialog-bg);
+  color: var(--ink);
+  max-width: min(860px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  width: 100%;
+  margin: auto;
+  border-radius: 4px;
+  overflow-y: auto;
+}
+dialog.pro-dialog::backdrop {
+  background-color: rgba(10, 9, 8, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-btn,
+  .project-media {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+}

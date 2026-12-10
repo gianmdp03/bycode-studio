@@ -1,0 +1,59 @@
+---
+import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
+
+export interface Props {
+  demoName: string;
+  sector: string;
+  projectType?: 'business' | 'catalog';
+}
+
+const { demoName, sector, projectType = 'business' } = Astro.props;
+
+const inquiry = buildWhatsAppLink(buildDemoInquiryMessage({ demoName, sector }));
+---
+
+<aside
+  aria-label="Identificación de demostración de Bycode Studio"
+  class="w-full border-b border-[#292D33] bg-[#111315] text-xs text-[#F5F4F0] sm:text-sm"
+>
+  <div class="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2 sm:px-8 sm:py-2.5">
+    <p class="m-0 flex items-center gap-2 leading-snug">
+      <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 rounded-full bg-[#8EB0FF]" />
+      <span>
+        <strong class="font-semibold">Demo interactiva creada por Bycode Studio.</strong>
+        <span class="text-[#C2C7D0]"> Marca y datos ilustrativos.</span>
+      </span>
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+      <a
+        href="/"
+        class="inline-flex min-h-[32px] items-center gap-1.5 font-medium text-[#F5F4F0] underline decoration-1 underline-offset-4 hover:opacity-80"
+      >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5" />
+          <path d="m12 19-7-7 7-7" />
+        </svg>
+        Volver a Bycode Studio
+      </a>
+
+      {inquiry.configured && inquiry.url ? (
+        <a
+          href={inquiry.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="motion-btn inline-flex min-h-[32px] items-center rounded-md bg-[#F5F4F0] px-3 py-1 font-medium text-[#111315] no-underline"
+        >
+          Quiero una web similar
+        </a>
+      ) : (
+        <a
+          href={`/?proyecto=${projectType}#presupuestador`}
+          class="motion-btn inline-flex min-h-[32px] items-center rounded-md bg-[#F5F4F0] px-3 py-1 font-medium text-[#111315] no-underline"
+        >
+          Cotizar una web similar
+        </a>
+      )}
+    </div>
+  </div>
+</aside>

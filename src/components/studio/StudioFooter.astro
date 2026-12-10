@@ -1,0 +1,79 @@
+---
+import { demosMeta } from '@/config/demos';
+import { siteConfig } from '@/config/site';
+import { studioContent } from '@/content/es/studio';
+---
+
+<footer class="studio-dark border-t border-[var(--contrast-border)] bg-[var(--contrast-bg)] text-[var(--contrast-ink)]">
+  <div class="studio-container py-14 sm:py-16">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <div class="md:col-span-5">
+        <p class="font-display text-xl font-bold tracking-tight text-white">
+          Bycode <span class="text-[var(--contrast-link)]">Studio</span>
+        </p>
+        <p class="mt-3 max-w-md text-sm leading-relaxed text-[var(--contrast-muted)]">
+          Unidad comercial de desarrollo web, aplicaciones y sistemas a medida de{' '}
+          <a
+            href={siteConfig.corporateUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-white underline underline-offset-4 hover:text-[var(--contrast-link)]"
+          >
+            {siteConfig.companyName}
+          </a>
+          . Diseñamos y programamos desde Argentina con el estándar técnico de un equipo que opera software propio.
+        </p>
+      </div>
+
+      <div class="md:col-span-3">
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-[var(--contrast-muted)]">
+          Secciones
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {studioContent.nav.map((item) => (
+            <li>
+              <a href={item.href} class="text-[var(--contrast-ink)] no-underline hover:text-[var(--contrast-link)]">
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="#respaldo" class="text-[var(--contrast-ink)] no-underline hover:text-[var(--contrast-link)]">
+              Bycode Software
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-4">
+        <h3 class="font-display text-sm font-bold uppercase tracking-wider text-[var(--contrast-muted)]">
+          Demos navegables
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {demosMeta.map((demo) => (
+            <li>
+              <a href={demo.href} class="text-[var(--contrast-ink)] no-underline hover:text-[var(--contrast-link)]">
+                {demo.brandName} · <span class="text-[var(--contrast-muted)]">{demo.sector}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col gap-3 border-t border-[var(--contrast-border)] pt-6 text-xs text-[var(--contrast-muted)] sm:flex-row sm:items-center sm:justify-between">
+      <p class="m-0">{siteConfig.legalNotice}</p>
+      <p class="m-0">
+        Sitio corporativo:{' '}
+        <a
+          href={siteConfig.corporateUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--contrast-ink)] underline underline-offset-4 hover:text-[var(--contrast-link)]"
+        >
+          bycode.com.ar
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

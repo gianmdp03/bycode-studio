@@ -1,0 +1,46 @@
+---
+import SeoHead from '@/components/common/SeoHead.astro';
+import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
+import { siteConfig } from '@/config/site';
+import '@/styles/gastronomia.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Tostadero Bruma — Demo Gastronomía y Comercio | Bycode Studio',
+  description = 'Demostración interactiva creada por Bycode Studio para un tostadero de café de especialidad y panadería de masa madre con carta filtrable y reservas.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.htmlLang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath="/demos/gastronomia"
+      ogImagePath="/og/gastronomia.png"
+      ogImageAlt="Tostadero Bruma — Demo interactiva de gastronomía y comercio creada por Bycode Studio"
+      noindex={true}
+      themeColor="#FBF5EC"
+      preloadFonts={[
+        '/fonts/gastronomia/bitter-latin.woff2',
+        '/fonts/gastronomia/karla-latin.woff2',
+      ]}
+    />
+    <ThemeInitScript defaultTheme="light" />
+  </head>
+  <body>
+    <a
+      href="#contenido-gastronomia"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--primary-ink)]"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <slot />
+  </body>
+</html>

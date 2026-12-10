@@ -1,0 +1,46 @@
+---
+import SeoHead from '@/components/common/SeoHead.astro';
+import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
+import { siteConfig } from '@/config/site';
+import '@/styles/salud.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Clínica Albor — Demo Sector Salud | Bycode Studio',
+  description = 'Demostración interactiva creada por Bycode Studio para una clínica privada de odontología integral y medicina preventiva.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.htmlLang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath="/demos/salud"
+      ogImagePath="/og/salud.png"
+      ogImageAlt="Clínica Albor — Demo interactiva del sector salud creada por Bycode Studio"
+      noindex={true}
+      themeColor="#F4F7F5"
+      preloadFonts={[
+        '/fonts/salud/source-serif-4-latin.woff2',
+        '/fonts/salud/lexend-latin.woff2',
+      ]}
+    />
+    <ThemeInitScript defaultTheme="light" />
+  </head>
+  <body>
+    <a
+      href="#contenido-salud"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--primary)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--primary-ink)]"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <slot />
+  </body>
+</html>

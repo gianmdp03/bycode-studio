@@ -1,0 +1,673 @@
+---
+import { Picture } from 'astro:assets';
+import ProfesionalLayout from '@/layouts/ProfesionalLayout.astro';
+import DemoBanner from '@/components/common/DemoBanner.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import { profesionalContent } from '@/content/es/profesional';
+import { siteConfig } from '@/config/site';
+
+import heroArchImg from '@/assets/profesional/hero-architecture.jpg';
+import barrancaImg from '@/assets/profesional/project-barranca.jpg';
+import calizaImg from '@/assets/profesional/project-caliza.jpg';
+
+const rasterProjectImages = {
+  barranca: barrancaImg,
+  caliza: calizaImg,
+} as const;
+
+const vectorProjectPlates = {
+  dique: '/arch/project-dique.svg',
+  serrano: '/arch/project-serrano.svg',
+} as const;
+---
+
+<ProfesionalLayout>
+  <DemoBanner
+    demoName="Estudio Surco"
+    sector="servicios profesionales"
+    projectType="business"
+  />
+
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
+    <div class="pro-container flex min-h-[72px] items-center justify-between gap-4">
+      <a href="#contenido-profesional" class="inline-flex items-baseline gap-2.5 text-[var(--ink)] no-underline">
+        <span class="font-display text-2xl tracking-tight text-[var(--ink)]">
+          {profesionalContent.brandName}
+        </span>
+        <span class="hidden text-xs text-[var(--muted)] sm:inline">{profesionalContent.subtitle}</span>
+      </a>
+
+      <nav aria-label="Navegación de Estudio Surco" class="hidden items-center gap-8 md:flex">
+        {profesionalContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-[var(--ink)] no-underline hover:text-[var(--accent)]"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <ThemeToggle variant="profesional" />
+
+        <a
+          href="#consulta"
+          class="motion-btn hidden min-h-[44px] items-center rounded border border-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--ink)] no-underline hover:bg-[var(--accent-btn-bg)] hover:text-[var(--accent-btn-ink)] md:inline-flex"
+        >
+          Consultar proyecto
+        </a>
+
+        <button
+          id="pro-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="pro-mobile-nav"
+          aria-label="Abrir menú de Estudio Surco"
+          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] md:hidden"
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="pro-mobile-nav"
+      aria-label="Navegación móvil de Estudio Surco"
+      hidden
+      class="border-t border-[var(--border)] bg-[var(--surface)] md:hidden"
+    >
+      <div class="pro-container flex flex-col gap-1 py-4">
+        {profesionalContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="flex min-h-[44px] items-center rounded px-3 text-base font-medium text-[var(--ink)] no-underline hover:bg-[var(--band-bg)]"
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido-profesional">
+    <!-- Hero -->
+    <section class="border-b border-[var(--border)] py-12 sm:py-16 lg:py-20">
+      <div class="pro-container">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-8">
+            <h1 class="font-display text-4xl font-normal text-[var(--ink)] sm:text-5xl lg:text-[3.85rem] lg:leading-[1.06]">
+              {profesionalContent.hero.headline}
+            </h1>
+          </div>
+          <div class="lg:col-span-4">
+            <p class="text-base leading-relaxed text-[var(--muted)]">
+              {profesionalContent.hero.subheadline}
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="#obras"
+                class="motion-btn inline-flex min-h-[46px] items-center justify-center rounded bg-[var(--btn-primary-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-primary-ink)] no-underline"
+              >
+                {profesionalContent.hero.primaryCta}
+              </a>
+              <a
+                href="#consulta"
+                class="motion-btn inline-flex min-h-[46px] items-center justify-center rounded border border-[var(--btn-outline-border)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] no-underline hover:border-[var(--accent)]"
+              >
+                {profesionalContent.hero.secondaryCta}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <figure class="mt-10 overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]">
+          <Picture
+            src={heroArchImg}
+            formats={['avif', 'webp']}
+            widths={[480, 960, 1440]}
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            alt="Residencia contemporánea de hormigón visto, piedra caliza y muro de terracota al atardecer — imagen conceptual de Estudio Surco"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[16/9] max-h-[540px] w-full object-cover"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- Practice & Philosophy -->
+    <section id="practica" class="pro-section border-b border-[var(--band-border)] bg-[var(--band-bg)] text-[var(--ink)]">
+      <div class="pro-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <h2 class="font-display text-4xl font-normal text-[var(--ink)] sm:text-5xl">
+              {profesionalContent.philosophy.heading}
+            </h2>
+          </div>
+          <div class="lg:col-span-6">
+            <p class="max-w-[60ch] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              {profesionalContent.philosophy.body}
+            </p>
+
+            <div class="mt-9 divide-y divide-[var(--band-border)] border-y border-[var(--band-border)]">
+              {profesionalContent.philosophy.principles.map((p) => (
+                <div class="py-5">
+                  <h3 class="text-base font-semibold text-[var(--ink)]">{p.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{p.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conceptual Selected Works -->
+    <section id="obras" class="pro-section border-b border-[var(--border)] bg-[var(--bg)] text-[var(--ink)]">
+      <div class="pro-container">
+        <div class="max-w-3xl">
+          <h2 class="font-display text-4xl font-normal text-[var(--ink)] sm:text-5xl">
+            {profesionalContent.projectsSection.heading}
+          </h2>
+          <p class="mt-4 rounded border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--muted)]">
+            {profesionalContent.projectsSection.disclaimer}
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2">
+          {profesionalContent.projectsSection.projects.map((project) => (
+            <article class="group flex flex-col border-t border-[var(--border)] pt-6">
+              <div class="overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]">
+                {project.imageKey === 'barranca' || project.imageKey === 'caliza' ? (
+                  <Picture
+                    src={rasterProjectImages[project.imageKey]}
+                    formats={['avif', 'webp']}
+                    widths={[480, 768, 1080]}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    alt={`Vista conceptual del proyecto ilustrativo ${project.title} (${project.typology})`}
+                    loading="lazy"
+                    decoding="async"
+                    class="project-media aspect-[4/3] w-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={vectorProjectPlates[project.imageKey]}
+                    width="800"
+                    height="600"
+                    alt={`Lámina técnica arquitectónica conceptual de ${project.title} (${project.typology})`}
+                    loading="lazy"
+                    decoding="async"
+                    class="project-media aspect-[4/3] w-full object-cover"
+                  />
+                )}
+              </div>
+
+              <div class="mt-5 flex items-baseline justify-between gap-4">
+                <h3 class="font-display text-3xl font-normal text-[var(--ink)]">{project.title}</h3>
+                <span class="shrink-0 text-xs font-medium text-[var(--accent)]">{project.surface}</span>
+              </div>
+
+              <p class="mt-1 text-xs font-medium text-[var(--muted)]">{project.typology}</p>
+              <p class="mt-3 text-sm leading-relaxed text-[var(--ink-soft)]">{project.summary}</p>
+
+              <div class="mt-5 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  data-open-dialog={`dialog-${project.id}`}
+                  class="motion-btn inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded border border-[var(--btn-outline-border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  Explorar ficha técnica →
+                </button>
+              </div>
+
+              <noscript>
+                <details class="mt-4 rounded border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--ink-soft)]">
+                  <summary class="cursor-pointer font-medium text-[var(--accent)]">
+                    Ver memoria descriptiva (sin JavaScript)
+                  </summary>
+                  <p class="mt-2"><strong>Contexto:</strong> {project.context}</p>
+                  <p class="mt-1.5"><strong>Materialidad:</strong> {project.materials}</p>
+                  <p class="mt-1.5">{project.approach}</p>
+                </details>
+              </noscript>
+
+              <dialog
+                id={`dialog-${project.id}`}
+                aria-labelledby={`dialog-title-${project.id}`}
+                class="pro-dialog"
+              >
+                <div class="p-6 sm:p-8">
+                  <div class="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
+                    <div>
+                      <p class="m-0 text-xs font-medium text-[var(--accent)]">
+                        {project.typology} · Proyecto conceptual ilustrativo
+                      </p>
+                      <h3
+                        id={`dialog-title-${project.id}`}
+                        class="mt-1 font-display text-3xl font-normal text-[var(--ink)] sm:text-4xl"
+                      >
+                        {project.title}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      data-close-dialog
+                      aria-label={`Cerrar ficha de ${project.title}`}
+                      class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-lg text-[var(--ink)] hover:border-[var(--accent)]"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <dl class="mt-6 grid grid-cols-1 gap-4 border-b border-[var(--border)] pb-6 text-sm sm:grid-cols-3">
+                    <div>
+                      <dt class="text-xs text-[var(--muted)]">Superficie</dt>
+                      <dd class="m-0 mt-1 font-medium text-[var(--ink)]">{project.surface}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-[var(--muted)]">Emplazamiento</dt>
+                      <dd class="m-0 mt-1 font-medium text-[var(--ink)]">{project.context}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-[var(--muted)]">Materialidad</dt>
+                      <dd class="m-0 mt-1 font-medium text-[var(--ink)]">{project.materials}</dd>
+                    </div>
+                  </dl>
+
+                  <div class="mt-6 space-y-4 text-sm leading-relaxed text-[var(--ink-soft)] sm:text-base">
+                    <p class="m-0">{project.summary}</p>
+                    <p class="m-0">{project.approach}</p>
+                  </div>
+
+                  <div class="mt-6 border-t border-[var(--border)] pt-5">
+                    <p class="m-0 text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                      Alcance típico de documentación
+                    </p>
+                    <ul class="mt-3 space-y-1.5 pl-4 text-sm text-[var(--ink)]">
+                      {project.deliverables.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
+                    <button
+                      type="button"
+                      data-inquire-project={project.title}
+                      class="motion-btn inline-flex min-h-[46px] cursor-pointer items-center rounded bg-[var(--accent-btn-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-btn-ink)] hover:bg-[var(--accent-btn-hover)]"
+                    >
+                      Consultar por un proyecto similar
+                    </button>
+                    <button
+                      type="button"
+                      data-close-dialog
+                      class="inline-flex min-h-[44px] cursor-pointer items-center rounded border border-[var(--border)] bg-transparent px-4 py-2 text-sm text-[var(--muted)] hover:text-[var(--ink)]"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              </dialog>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="servicios-estudio" class="pro-section border-b border-[var(--band-border)] bg-[var(--band-bg)] text-[var(--ink)]">
+      <div class="pro-container">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-4xl font-normal text-[var(--ink)] sm:text-5xl">
+            Servicios profesionales del estudio
+          </h2>
+          <p class="mt-3 text-base text-[var(--muted)]">
+            Acompañamos proyectos residenciales y comerciales desde las decisiones iniciales hasta la entrega final.
+          </p>
+        </div>
+
+        <div class="mt-12 divide-y divide-[var(--band-border)] border-y border-[var(--band-border)]">
+          {profesionalContent.services.map((srv) => (
+            <div class="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:items-center md:gap-8">
+              <div class="md:col-span-5">
+                <h3 class="text-xl font-semibold text-[var(--ink)]">{srv.title}</h3>
+                <p class="mt-1 text-xs font-medium text-[var(--accent)]">{srv.scope}</p>
+              </div>
+              <p class="m-0 text-sm leading-relaxed text-[var(--muted)] md:col-span-5">
+                {srv.description}
+              </p>
+              <div class="md:col-span-2 md:text-right">
+                <a
+                  href="#consulta"
+                  data-select-pro-service={srv.title}
+                  class="inline-flex min-h-[40px] items-center text-sm font-semibold text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
+                >
+                  Consultar →
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Consultation -->
+    <section id="consulta" class="pro-section bg-[var(--bg)] text-[var(--ink)]">
+      <div class="pro-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="font-display text-4xl font-normal text-[var(--ink)] sm:text-5xl">
+              {profesionalContent.contact.heading}
+            </h2>
+            <p class="mt-4 text-base leading-relaxed text-[var(--muted)]">
+              {profesionalContent.contact.body}
+            </p>
+            <p class="mt-6 border-t border-[var(--border)] pt-4 text-xs text-[var(--muted)]">
+              {profesionalContent.contact.locationNote}
+            </p>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form
+              id="pro-inquiry-form"
+              novalidate
+              data-wa-number={siteConfig.whatsappNumber}
+              class="rounded border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+            >
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="pro-servicio" class="block text-sm font-medium text-[var(--ink)]">
+                    Tipo de servicio *
+                  </label>
+                  <select
+                    id="pro-servicio"
+                    name="servicio"
+                    class="mt-1.5 min-h-[46px] w-full rounded border border-[var(--border-input)] bg-[var(--bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    {profesionalContent.services.map((srv) => (
+                      <option value={srv.title}>{srv.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="pro-nombre" class="block text-sm font-medium text-[var(--ink)]">
+                    Tu nombre *
+                  </label>
+                  <input
+                    id="pro-nombre"
+                    name="nombre"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Ej.: Santiago Ruiz"
+                    aria-describedby="pro-nombre-error"
+                    class="mt-1.5 min-h-[46px] w-full rounded border border-[var(--border-input)] bg-[var(--bg)] px-3.5 text-base text-[var(--ink)]"
+                  />
+                  <p id="pro-nombre-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-[var(--error)]" />
+                </div>
+
+                <div>
+                  <label for="pro-etapa" class="block text-sm font-medium text-[var(--ink)]">
+                    Estado actual
+                  </label>
+                  <select
+                    id="pro-etapa"
+                    name="etapa"
+                    class="mt-1.5 min-h-[46px] w-full rounded border border-[var(--border-input)] bg-[var(--bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    <option value="Evaluando terreno o propiedad">Evaluando terreno o propiedad</option>
+                    <option value="Listo para iniciar anteproyecto">Listo para iniciar anteproyecto</option>
+                    <option value="Reforma de espacio existente">Reforma de espacio existente</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label for="pro-notas" class="block text-sm font-medium text-[var(--ink)]">
+                    Referencia breve (opcional)
+                  </label>
+                  <textarea
+                    id="pro-notas"
+                    name="notas"
+                    rows="3"
+                    placeholder="Ej.: Referencia de obra similar a Casa Barranca o necesidad espacial."
+                    class="mt-1.5 w-full rounded border border-[var(--border-input)] bg-[var(--bg)] px-3.5 py-2.5 text-base text-[var(--ink)]"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="mt-6">
+                <button
+                  type="submit"
+                  class="motion-btn inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded bg-[var(--accent-btn-bg)] px-6 py-3 text-base font-semibold text-[var(--accent-btn-ink)] hover:bg-[var(--accent-btn-hover)]"
+                >
+                  Simular consulta de proyecto
+                </button>
+              </div>
+
+              <div
+                id="pro-inquiry-result"
+                hidden
+                aria-live="polite"
+                class="mt-6 rounded border border-[var(--accent)] bg-[var(--bg)] p-5 text-sm text-[var(--ink)]"
+              >
+                <p class="m-0 font-display text-2xl text-[var(--ink)]">Consulta de demostración lista</p>
+                <p id="pro-inquiry-summary" class="mt-2 text-[var(--muted)]" />
+                <p class="mt-2 text-xs text-[var(--muted)]">
+                  Esta consulta es una simulación de Estudio Surco y se dirige únicamente a Bycode Studio como muestra funcional.
+                </p>
+                <div id="pro-inquiry-actions" class="mt-4 flex flex-wrap gap-3" />
+                <p id="pro-copy-feedback" role="status" aria-live="polite" class="mt-2 text-xs text-[var(--accent)]" />
+              </div>
+
+              <noscript>
+                <p class="mt-4 rounded border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm text-[var(--muted)]">
+                  Podés explorar las obras y servicios sin JavaScript. Activá JavaScript para probar la simulación de envío de consulta.
+                </p>
+              </noscript>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border)] bg-[var(--footer-bg)] text-[var(--muted)]">
+    <div class="pro-container flex flex-col gap-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <strong class="font-display text-xl font-normal text-[var(--ink)]">
+          {profesionalContent.brandName}
+        </strong>
+        <p class="mt-1 text-xs">
+          Web de demostración ilustrativa creada por Bycode Studio. Obras y marca ficticias.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5">
+        <a href="/" class="text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]">
+          Volver a Bycode Studio
+        </a>
+        <a href="/demos/salud" class="text-[var(--muted)] no-underline hover:text-[var(--ink)]">
+          Demo Salud
+        </a>
+        <a href="/demos/gastronomia" class="text-[var(--muted)] no-underline hover:text-[var(--ink)]">
+          Demo Gastronomía
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import { initThemeToggle } from '@/scripts/theme';
+    import { sanitizeText, validatePersonName } from '@/lib/validation';
+    import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
+    import { copyMessageToClipboard } from '@/scripts/whatsapp-fallback';
+
+    initThemeToggle();
+
+    const menuBtn = document.getElementById('pro-menu-toggle');
+    const mobileNav = document.getElementById('pro-mobile-nav');
+    if (menuBtn && mobileNav) {
+      const close = () => {
+        mobileNav.setAttribute('hidden', '');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      };
+      menuBtn.addEventListener('click', () => {
+        const open = !mobileNav.hasAttribute('hidden');
+        if (open) close();
+        else {
+          mobileNav.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
+          close();
+          menuBtn.focus();
+        }
+      });
+    }
+
+    let lastTrigger: HTMLElement | null = null;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-dialog');
+        if (!id) return;
+        const dialog = document.getElementById(id) as HTMLDialogElement | null;
+        if (!dialog) return;
+        lastTrigger = btn;
+        dialog.showModal();
+      });
+    });
+
+    document.querySelectorAll<HTMLDialogElement>('dialog.pro-dialog').forEach((dialog) => {
+      dialog.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((closeBtn) => {
+        closeBtn.addEventListener('click', () => dialog.close());
+      });
+
+      dialog.addEventListener('click', (evt) => {
+        if (evt.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      dialog.addEventListener('close', () => {
+        if (lastTrigger) {
+          lastTrigger.focus();
+          lastTrigger = null;
+        }
+      });
+
+      dialog.querySelectorAll<HTMLButtonElement>('[data-inquire-project]').forEach((inqBtn) => {
+        inqBtn.addEventListener('click', () => {
+          const projectTitle = inqBtn.getAttribute('data-inquire-project') ?? '';
+          const notesInput = document.getElementById('pro-notas') as HTMLTextAreaElement | null;
+          if (notesInput && projectTitle) {
+            notesInput.value = `Referencia de interés: proyecto similar a ${projectTitle}.`;
+          }
+          lastTrigger = null;
+          dialog.close();
+          const consultaSection = document.getElementById('consulta');
+          consultaSection?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          });
+          document.getElementById('pro-nombre')?.focus();
+        });
+      });
+    });
+
+    const serviceSelect = document.getElementById('pro-servicio') as HTMLSelectElement | null;
+    document.querySelectorAll<HTMLElement>('[data-select-pro-service]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const val = link.getAttribute('data-select-pro-service');
+        if (serviceSelect && val) serviceSelect.value = val;
+      });
+    });
+
+    const form = document.getElementById('pro-inquiry-form') as HTMLFormElement | null;
+    const nameInput = document.getElementById('pro-nombre') as HTMLInputElement | null;
+    const nameErr = document.getElementById('pro-nombre-error');
+    const resultBox = document.getElementById('pro-inquiry-result');
+    const summaryEl = document.getElementById('pro-inquiry-summary');
+    const actionsEl = document.getElementById('pro-inquiry-actions');
+    const copyFeedback = document.getElementById('pro-copy-feedback');
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
+
+      const cleanName = sanitizeText(nameInput.value, 80);
+      const valid = validatePersonName(cleanName);
+      if (!valid.valid) {
+        nameErr.textContent = valid.error ?? 'Ingresá tu nombre.';
+        nameErr.classList.remove('hidden');
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameInput.focus();
+        return;
+      }
+
+      nameErr.classList.add('hidden');
+      nameInput.removeAttribute('aria-invalid');
+
+      const servicio = serviceSelect?.value ?? '';
+      const etapa = (document.getElementById('pro-etapa') as HTMLSelectElement)?.value ?? '';
+      const notas = sanitizeText(
+        (document.getElementById('pro-notas') as HTMLTextAreaElement)?.value ?? '',
+        200
+      );
+
+      summaryEl.textContent = `Contacto de ejemplo: ${cleanName} · Servicio: ${servicio} · Estado: ${etapa}${notas ? ` · Nota: ${notas}` : ''}.`;
+
+      const msg = buildDemoInquiryMessage({
+        demoName: 'Estudio Surco',
+        sector: 'servicios profesionales',
+        detailLines: [
+          'Consulta simulada desde la demo:',
+          `- Nombre de prueba: ${cleanName}`,
+          `- Servicio: ${servicio}`,
+          `- Etapa: ${etapa}`,
+          ...(notas ? [`- Referencia: ${notas}`] : []),
+        ],
+      });
+
+      const wa = buildWhatsAppLink(msg, form.dataset.waNumber ?? '');
+      actionsEl.innerHTML = '';
+      if (copyFeedback) copyFeedback.textContent = '';
+
+      if (wa.configured && wa.url) {
+        const a = document.createElement('a');
+        a.href = wa.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className =
+          'motion-btn inline-flex min-h-[44px] items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] no-underline hover:bg-[var(--accent-btn-hover)]';
+        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+        actionsEl.appendChild(a);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] hover:bg-[var(--accent-btn-hover)]';
+        btn.textContent = 'Copiar mensaje de demostración para Bycode Studio';
+        btn.addEventListener('click', async () => {
+          const ok = await copyMessageToClipboard(wa.message);
+          if (copyFeedback) {
+            copyFeedback.textContent = ok
+              ? 'Mensaje copiado. Cuando se configure el WhatsApp comercial en src/config/site.ts, abrirá el chat directo con Bycode Studio.'
+              : 'No se pudo copiar automáticamente.';
+          }
+        });
+        actionsEl.appendChild(btn);
+      }
+
+      resultBox.removeAttribute('hidden');
+    });
+  </script>
+</ProfesionalLayout>

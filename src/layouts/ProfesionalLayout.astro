@@ -1,0 +1,46 @@
+---
+import SeoHead from '@/components/common/SeoHead.astro';
+import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
+import { siteConfig } from '@/config/site';
+import '@/styles/profesional.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Estudio Surco — Demo Servicios Profesionales | Bycode Studio',
+  description = 'Demostración interactiva creada por Bycode Studio para un estudio de arquitectura y diseño espacial.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.htmlLang}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath="/demos/profesional"
+      ogImagePath="/og/profesional.png"
+      ogImageAlt="Estudio Surco — Demo interactiva de servicios profesionales creada por Bycode Studio"
+      noindex={true}
+      themeColor="#141312"
+      preloadFonts={[
+        '/fonts/profesional/bodoni-moda-400-latin.woff2',
+        '/fonts/profesional/schibsted-grotesk-latin.woff2',
+      ]}
+    />
+    <ThemeInitScript defaultTheme="dark" />
+  </head>
+  <body>
+    <a
+      href="#contenido-profesional"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-[var(--accent-btn-bg)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--accent-btn-ink)]"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <slot />
+  </body>
+</html>

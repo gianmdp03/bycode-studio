@@ -1,0 +1,644 @@
+---
+import { Picture } from 'astro:assets';
+import SaludLayout from '@/layouts/SaludLayout.astro';
+import DemoBanner from '@/components/common/DemoBanner.astro';
+import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import { saludContent } from '@/content/es/salud';
+import { siteConfig } from '@/config/site';
+
+import heroClinicImg from '@/assets/salud/hero-clinic.jpg';
+import facilityLoungeImg from '@/assets/salud/facility-lounge.jpg';
+import doctor1Img from '@/assets/salud/doctor-1.jpg';
+import doctor2Img from '@/assets/salud/doctor-2.jpg';
+import doctor3Img from '@/assets/salud/doctor-3.jpg';
+
+const teamImages = {
+  'doctor-1': doctor1Img,
+  'doctor-2': doctor2Img,
+  'doctor-3': doctor3Img,
+} as const;
+---
+
+<SaludLayout>
+  <DemoBanner
+    demoName="Clínica Albor"
+    sector="salud y consultorios"
+    projectType="business"
+  />
+
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
+    <div class="salud-container flex min-h-[72px] items-center justify-between gap-4">
+      <a href="#contenido-salud" class="inline-flex items-center gap-2.5 text-[var(--ink)] no-underline">
+        <span
+          aria-hidden="true"
+          class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)]"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+        <span>
+          <strong class="block font-display text-lg font-semibold leading-tight text-[var(--ink)]">
+            {saludContent.brandName}
+          </strong>
+          <span class="block text-xs text-[var(--muted)]">{saludContent.tagline}</span>
+        </span>
+      </a>
+
+      <nav aria-label="Navegación de Clínica Albor" class="hidden items-center gap-6 lg:flex">
+        {saludContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm font-medium text-[var(--ink)] no-underline hover:text-[var(--primary-text)]"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <ThemeToggle variant="salud" />
+
+        <a
+          href="#turnos"
+          class="motion-btn hidden min-h-[44px] items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)] sm:inline-flex"
+        >
+          Solicitar turno
+        </a>
+
+        <button
+          id="salud-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="salud-mobile-nav"
+          aria-label="Abrir menú de Clínica Albor"
+          class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
+        >
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="salud-mobile-nav"
+      aria-label="Navegación móvil de Clínica Albor"
+      hidden
+      class="border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+    >
+      <div class="salud-container flex flex-col gap-1 py-4">
+        {saludContent.nav.map((item) => (
+          <a
+            href={item.href}
+            class="flex min-h-[44px] items-center rounded-lg px-3 text-base font-medium text-[var(--ink)] no-underline hover:bg-[var(--soft)]"
+          >
+            {item.label}
+          </a>
+        ))}
+        <a
+          href="#turnos"
+          class="mt-2 flex min-h-[46px] items-center justify-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium text-[var(--primary-ink)] no-underline"
+        >
+          Solicitar turno
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido-salud">
+    <!-- Hero -->
+    <section class="border-b border-[var(--border)] py-12 sm:py-16 lg:py-20">
+      <div class="salud-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div class="lg:col-span-6">
+            <h1 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-5xl lg:text-[2.95rem] lg:leading-[1.12]">
+              {saludContent.hero.headline}
+            </h1>
+            <p class="mt-5 max-w-[58ch] text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+              {saludContent.hero.subheadline}
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#turnos"
+                class="motion-btn inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[var(--primary)] px-6 py-3 text-sm font-medium text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)] sm:text-base"
+              >
+                {saludContent.hero.primaryCta}
+              </a>
+              <a
+                href="#especialidades"
+                class="motion-btn inline-flex min-h-[48px] items-center justify-center rounded-lg border border-[var(--primary-text)] bg-[var(--surface)] px-6 py-3 text-sm font-medium text-[var(--primary-text)] no-underline hover:bg-[var(--soft)] sm:text-base"
+              >
+                {saludContent.hero.secondaryCta}
+              </a>
+            </div>
+
+            <div class="mt-8 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--ink)]">
+              <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-[var(--primary-text)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>{saludContent.hero.hoursNote}</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--soft)]">
+              <Picture
+                src={heroClinicImg}
+                formats={['avif', 'webp']}
+                widths={[480, 768, 1200]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                alt="Consultorio odontológico luminoso de Clínica Albor con mobiliario de roble claro y luz natural"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="aspect-[4/3] w-full object-cover"
+              />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specialties -->
+    <section id="especialidades" class="salud-section border-b border-[var(--border)] bg-[var(--surface)]">
+      <div class="salud-container">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
+            Especialidades orientadas a prevención y cuidado continuo
+          </h2>
+          <p class="mt-4 text-base text-[var(--muted)]">
+            Elegí el área que necesitás consultar para iniciar una solicitud de turno de demostración.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
+          {saludContent.specialties.map((spec) => (
+            <article class="flex flex-col justify-between border-t border-[var(--border)] pt-6">
+              <div>
+                <span class="inline-block rounded-full bg-[var(--soft)] px-3 py-1 text-xs font-medium text-[var(--primary-text)]">
+                  {spec.area}
+                </span>
+                <h3 class="mt-3 font-display text-2xl font-semibold text-[var(--ink)]">
+                  {spec.name}
+                </h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">{spec.description}</p>
+                <p class="mt-2.5 text-xs font-medium text-[var(--accent)]">{spec.typicalVisit}</p>
+              </div>
+              <div class="mt-4">
+                <a
+                  href="#turnos"
+                  data-select-specialty={spec.name}
+                  class="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[var(--primary-text)] underline underline-offset-4 hover:opacity-80"
+                >
+                  Solicitar turno en esta especialidad →
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Facilities -->
+    <section id="instalaciones" class="salud-section border-b border-[var(--border)]">
+      <div class="salud-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div class="lg:col-span-6">
+            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--soft)]">
+              <Picture
+                src={facilityLoungeImg}
+                formats={['avif', 'webp']}
+                widths={[480, 768, 1080]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                alt="Recepción y sala de espera luminosa con piedra travertino, sillones cálidos y plantas de interior"
+                loading="lazy"
+                decoding="async"
+                class="aspect-[4/3] w-full object-cover"
+              />
+            </figure>
+          </div>
+
+          <div class="lg:col-span-6">
+            <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
+              {saludContent.facilities.heading}
+            </h2>
+            <p class="mt-4 text-base leading-relaxed text-[var(--muted)]">
+              {saludContent.facilities.body}
+            </p>
+
+            <ul class="mt-7 space-y-5">
+              {saludContent.facilities.highlights.map((hl) => (
+                <li class="flex items-start gap-3.5">
+                  <span
+                    aria-hidden="true"
+                    class="mt-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)]"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                  </span>
+                  <div>
+                    <strong class="block text-base font-medium text-[var(--ink)]">{hl.title}</strong>
+                    <p class="mt-1 text-sm text-[var(--muted)]">{hl.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Medical Team -->
+    <section id="equipo" class="salud-section border-b border-[var(--border)] bg-[var(--surface)]">
+      <div class="salud-container">
+        <div class="max-w-2xl">
+          <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
+            {saludContent.team.heading}
+          </h2>
+          <p class="mt-3 rounded-lg bg-[var(--accent-soft)] px-4 py-2.5 text-sm text-[var(--accent-soft-ink)]">
+            {saludContent.team.disclaimer}
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+          {saludContent.team.members.map((member) => (
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+              <Picture
+                src={teamImages[member.imageKey]}
+                formats={['avif', 'webp']}
+                widths={[360, 540, 720]}
+                sizes="(max-width: 768px) 100vw, 33vw"
+                alt={`Retrato editorial ilustrativo de ${member.name}`}
+                loading="lazy"
+                decoding="async"
+                class="aspect-[3/4] w-full object-cover object-top"
+              />
+              <div class="flex flex-1 flex-col p-6">
+                <h3 class="font-display text-xl font-semibold text-[var(--ink)]">{member.name}</h3>
+                <p class="mt-1 text-sm font-medium text-[var(--primary-text)]">{member.role}</p>
+                <p class="mt-1 text-xs text-[var(--accent)]">{member.focus}</p>
+                <p class="mt-3 text-sm leading-relaxed text-[var(--muted)]">{member.bio}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulated Appointment Request -->
+    <section id="turnos" class="salud-section border-b border-[var(--border)] bg-[var(--soft-band)]">
+      <div class="salud-container">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
+              Solicitá tu turno de demostración
+            </h2>
+            <p class="mt-4 text-base text-[var(--muted)]">
+              Probá cómo un paciente puede pedir turno en pocos segundos sin formularios eternos ni trámites confusos.
+            </p>
+            <div class="mt-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">
+              <p class="m-0 font-medium text-[var(--ink)]">Cuidado de privacidad y alcance de esta demo</p>
+              <ul class="mt-2.5 space-y-1.5 pl-4">
+                <li>No solicitamos síntomas, historias clínicas ni datos médicos sensibles.</li>
+                <li>No se reservan turnos reales ni se muestra disponibilidad médica real.</li>
+                <li>Al confirmar, se genera una consulta de ejemplo dirigida a Bycode Studio.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <form
+              id="salud-booking-form"
+              novalidate
+              class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+              data-wa-number={siteConfig.whatsappNumber}
+            >
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                  <label for="salud-especialidad" class="block text-sm font-medium text-[var(--ink)]">
+                    Especialidad *
+                  </label>
+                  <select
+                    id="salud-especialidad"
+                    name="especialidad"
+                    required
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    {saludContent.specialties.map((spec) => (
+                      <option value={spec.name}>{spec.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="salud-tipo" class="block text-sm font-medium text-[var(--ink)]">
+                    Tipo de consulta *
+                  </label>
+                  <select
+                    id="salud-tipo"
+                    name="tipo"
+                    required
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    <option value="Primera consulta">Primera consulta</option>
+                    <option value="Control periódico">Control periódico</option>
+                    <option value="Consulta general">Consulta general</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="salud-franja" class="block text-sm font-medium text-[var(--ink)]">
+                    Franja horaria preferida *
+                  </label>
+                  <select
+                    id="salud-franja"
+                    name="franja"
+                    required
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  >
+                    <option value="Mañana (8:30 a 12:30)">Mañana (8:30 a 12:30)</option>
+                    <option value="Mediodía (12:30 a 15:30)">Mediodía (12:30 a 15:30)</option>
+                    <option value="Tarde (15:30 a 19:30)">Tarde (15:30 a 19:30)</option>
+                    <option value="Sábado por la mañana">Sábado por la mañana</option>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label for="salud-nombre" class="block text-sm font-medium text-[var(--ink)]">
+                    Tu nombre *
+                  </label>
+                  <input
+                    id="salud-nombre"
+                    name="nombre"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    placeholder="Ej.: Mariana López"
+                    aria-describedby="salud-nombre-error"
+                    class="mt-1.5 min-h-[46px] w-full rounded-lg border border-[var(--input-border)] bg-[var(--input-bg)] px-3.5 text-base text-[var(--ink)]"
+                  />
+                  <p id="salud-nombre-error" role="alert" class="mt-1.5 hidden text-sm font-medium text-[var(--error)]" />
+                </div>
+              </div>
+
+              <div class="mt-6">
+                <button
+                  type="submit"
+                  class="motion-btn inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-lg bg-[var(--primary)] px-6 py-3 text-base font-medium text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]"
+                >
+                  Simular solicitud de turno
+                </button>
+              </div>
+
+              <div
+                id="salud-booking-result"
+                hidden
+                aria-live="polite"
+                class="mt-6 rounded-xl border border-[var(--border)] bg-[var(--soft)] p-5 text-sm text-[var(--ink)]"
+              >
+                <p class="m-0 font-display text-lg font-semibold text-[var(--ink)]">
+                  Solicitud de demostración preparada
+                </p>
+                <p id="salud-booking-summary" class="mt-2 leading-relaxed text-[var(--muted)]" />
+                <p class="mt-2 text-xs text-[var(--muted)]">
+                  Recordá que esta es una demo interactiva de Bycode Studio: no se agendó ningún turno médico real.
+                </p>
+                <div id="salud-booking-actions" class="mt-4 flex flex-wrap items-center gap-3" />
+                <p id="salud-copy-feedback" role="status" aria-live="polite" class="mt-2 text-xs font-medium text-[var(--primary-text)]" />
+              </div>
+
+              <noscript>
+                <p class="mt-4 rounded-lg bg-[var(--accent-soft)] p-3.5 text-sm text-[var(--accent-soft-ink)]">
+                  Con JavaScript desactivado podés recorrer todas las especialidades y horarios de esta demo. Para probar la simulación interactiva de turno, activá JavaScript o volvé al sitio principal de Bycode Studio.
+                </p>
+              </noscript>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hours & Illustrative Location -->
+    <section id="horarios" class="salud-section border-b border-[var(--border)] bg-[var(--surface)]">
+      <div class="salud-container">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-8">
+            <h2 class="font-display text-2xl font-semibold text-[var(--ink)] sm:text-3xl">
+              {saludContent.hoursAndLocation.heading}
+            </h2>
+            <dl class="mt-6 divide-y divide-[var(--border)] text-sm sm:text-base">
+              {saludContent.hoursAndLocation.schedule.map((row) => (
+                <div class="flex items-center justify-between gap-4 py-3.5">
+                  <dt class="font-medium text-[var(--ink)]">{row.days}</dt>
+                  <dd class="m-0 text-[var(--muted)]">{row.hours}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--card-accent-bg)] p-6 text-[var(--card-accent-ink)] sm:p-8">
+            <div>
+              <h3 class="font-display text-2xl font-semibold text-[var(--card-accent-ink)]">
+                {saludContent.hoursAndLocation.locationTitle}
+              </h3>
+              <p class="mt-3 text-sm leading-relaxed text-[var(--card-accent-muted)] sm:text-base">
+                {saludContent.hoursAndLocation.locationDetail}
+              </p>
+              <p class="mt-3 text-sm text-[var(--card-accent-muted)]">
+                {saludContent.hoursAndLocation.parkingNote}
+              </p>
+            </div>
+            <div class="mt-6 border-t border-white/20 pt-5">
+              <a
+                href="/?proyecto=business#presupuestador"
+                class="motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#0D5C52] no-underline hover:bg-[#E4EEE9]"
+              >
+                Cotizar una web similar en Bycode Studio
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native FAQ -->
+    <section id="preguntas" class="salud-section">
+      <div class="salud-container max-w-4xl">
+        <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
+          Preguntas frecuentes de pacientes
+        </h2>
+        <div class="mt-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          {saludContent.faq.map((item) => (
+            <details data-faq class="py-5">
+              <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold text-[var(--ink)] hover:text-[var(--primary-text)]">
+                <span>{item.question}</span>
+                <svg
+                  aria-hidden="true"
+                  class="faq-chevron h-5 w-5 shrink-0 text-[var(--primary-text)]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="mt-3 max-w-[66ch] text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-[var(--border)] bg-[var(--footer-bg)] text-[var(--footer-muted)]">
+    <div class="salud-container flex flex-col gap-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <strong class="font-display text-lg text-[var(--footer-ink)]">{saludContent.brandName}</strong>
+        <p class="mt-1 text-xs text-[var(--footer-muted)]">
+          Sitio de demostración ilustrativo diseñado y desarrollado por Bycode Studio. No representa una clínica real.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-4 text-sm">
+        <a href="/" class="text-[var(--footer-ink)] underline underline-offset-4 hover:opacity-80">
+          Volver a Bycode Studio
+        </a>
+        <a href="/demos/profesional" class="text-[var(--footer-muted)] no-underline hover:text-[var(--footer-ink)]">
+          Ver Demo Profesional
+        </a>
+        <a href="/demos/gastronomia" class="text-[var(--footer-muted)] no-underline hover:text-[var(--footer-ink)]">
+          Ver Demo Gastronomía
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import { initThemeToggle } from '@/scripts/theme';
+    import { validatePersonName, sanitizeText } from '@/lib/validation';
+    import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
+    import { copyMessageToClipboard } from '@/scripts/whatsapp-fallback';
+
+    initThemeToggle();
+
+    const menuBtn = document.getElementById('salud-menu-toggle');
+    const mobileNav = document.getElementById('salud-mobile-nav');
+    if (menuBtn && mobileNav) {
+      const close = () => {
+        mobileNav.setAttribute('hidden', '');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      };
+      menuBtn.addEventListener('click', () => {
+        const open = !mobileNav.hasAttribute('hidden');
+        if (open) close();
+        else {
+          mobileNav.removeAttribute('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
+          close();
+          menuBtn.focus();
+        }
+      });
+    }
+
+    const selectSpecialty = document.getElementById('salud-especialidad') as HTMLSelectElement | null;
+    document.querySelectorAll<HTMLElement>('[data-select-specialty]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const value = link.getAttribute('data-select-specialty');
+        if (selectSpecialty && value) {
+          selectSpecialty.value = value;
+        }
+      });
+    });
+
+    const form = document.getElementById('salud-booking-form') as HTMLFormElement | null;
+    const nameInput = document.getElementById('salud-nombre') as HTMLInputElement | null;
+    const nameErr = document.getElementById('salud-nombre-error');
+    const resultBox = document.getElementById('salud-booking-result');
+    const summaryEl = document.getElementById('salud-booking-summary');
+    const actionsEl = document.getElementById('salud-booking-actions');
+    const copyFeedback = document.getElementById('salud-copy-feedback');
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
+
+      const nameVal = sanitizeText(nameInput.value, 80);
+      const check = validatePersonName(nameVal);
+      if (!check.valid) {
+        nameErr.textContent = check.error ?? 'Ingresá tu nombre.';
+        nameErr.classList.remove('hidden');
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameInput.focus();
+        return;
+      }
+
+      nameErr.classList.add('hidden');
+      nameInput.removeAttribute('aria-invalid');
+
+      const especialidad = (document.getElementById('salud-especialidad') as HTMLSelectElement)?.value ?? '';
+      const tipo = (document.getElementById('salud-tipo') as HTMLSelectElement)?.value ?? '';
+      const franja = (document.getElementById('salud-franja') as HTMLSelectElement)?.value ?? '';
+
+      summaryEl.textContent = `Paciente de ejemplo: ${nameVal} · Especialidad: ${especialidad} · Modalidad: ${tipo} · Preferencia: ${franja}.`;
+
+      const message = buildDemoInquiryMessage({
+        demoName: 'Clínica Albor',
+        sector: 'salud y consultorios',
+        detailLines: [
+          `Consulta simulada desde la demo:`,
+          `- Nombre de prueba: ${nameVal}`,
+          `- Especialidad elegida: ${especialidad}`,
+          `- Tipo de consulta: ${tipo}`,
+          `- Franja preferida: ${franja}`,
+        ],
+      });
+
+      const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
+      actionsEl.innerHTML = '';
+      if (copyFeedback) copyFeedback.textContent = '';
+
+      if (wa.configured && wa.url) {
+        const a = document.createElement('a');
+        a.href = wa.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className =
+          'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)]';
+        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+        actionsEl.appendChild(a);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]';
+        btn.textContent = 'Copiar mensaje de consulta para Bycode Studio';
+        btn.addEventListener('click', async () => {
+          const ok = await copyMessageToClipboard(wa.message);
+          if (copyFeedback) {
+            copyFeedback.textContent = ok
+              ? 'Mensaje copiado. Cuando se configure el número definitivo de WhatsApp, se abrirá el chat directo con Bycode Studio.'
+              : 'No se pudo copiar automáticamente.';
+          }
+        });
+        actionsEl.appendChild(btn);
+      }
+
+      resultBox.removeAttribute('hidden');
+    });
+  </script>
+</SaludLayout>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Planta y elevación topográfica conceptual de Refugio Serrano">
+  <defs>
+    <pattern id="hatch-stone" width="18" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 6h18M9 0v6M3 6v6M14 6v6" stroke="#B9B3A8" stroke-width="0.7" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#1A1816"/>
+  <!-- Topographic contour lines of the Sierras slope -->
+  <g fill="none" stroke="#312D28" stroke-width="1.2">
+    <path d="M40 480 Q200 410 380 430 T760 350"/>
+    <path d="M40 440 Q210 365 390 385 T760 300"/>
+    <path d="M40 398 Q220 322 405 340 T760 252"/>
+    <path d="M40 352 Q235 280 420 296 T760 205"/>
+    <path d="M40 520 Q230 462 420 478 T760 410"/>
+  </g>
+  <!-- Solar orientation arc (North-East winter sun) -->
+  <path d="M120 140 A 260 150 0 0 1 680 140" fill="none" stroke="#E27952" stroke-width="1" stroke-dasharray="5 6" opacity="0.75"/>
+  <circle cx="592" cy="112" r="9" fill="none" stroke="#E27952" stroke-width="1.6"/>
+  <circle cx="592" cy="112" r="3" fill="#E27952"/>
+  <line x1="585" y1="120" x2="495" y2="270" stroke="#E27952" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.65"/>
+  <!-- Terrain section profile -->
+  <path d="M40 445 L180 415 L310 382 L475 382 L610 335 L760 315 L760 475 L40 475 Z" fill="#23201C" stroke="#7A7369" stroke-width="1.4"/>
+  <!-- Dry-stone plinth anchoring into rocky slope -->
+  <polygon points="210,408 210,368 575,368 575,346 475,382 310,382" fill="url(#hatch-stone)" stroke="#F4F1EA" stroke-width="1.6"/>
+  <!-- Compact charred-timber refuge volume -->
+  <polygon points="232,368 232,248 548,224 548,368" fill="#171513" stroke="#F4F1EA" stroke-width="2"/>
+  <!-- Ventilated roof eave & shadow -->
+  <polygon points="212,250 568,222 568,233 212,260" fill="#E27952"/>
+  <!-- Hearth chimney flue -->
+  <rect x="364" y="168" width="22" height="72" fill="#26231F" stroke="#F4F1EA" stroke-width="1.5"/>
+  <!-- Framed panoramic openings -->
+  <rect x="262" y="274" width="84" height="74" fill="#25211D" stroke="#B9B3A8" stroke-width="1.4"/>
+  <rect x="412" y="264" width="110" height="86" fill="#25211D" stroke="#E27952" stroke-width="1.5"/>
+  <line x1="467" y1="264" x2="467" y2="350" stroke="#B9B3A8" stroke-width="1"/>
+  <!-- Compass / North indicator -->
+  <g transform="translate(690, 102)" stroke="#B9B3A8" stroke-width="1.2" fill="none">
+    <circle cx="0" cy="0" r="18"/>
+    <path d="M0 -14 L5 4 L0 0 L-5 4 Z" fill="#E27952" stroke="none"/>
+    <text x="-4" y="-23" fill="#B9B3A8" font-family="ui-monospace, monospace" font-size="10" stroke="none">N</text>
+  </g>
+  <!-- Technical caption -->
+  <g fill="#B9B3A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.2">
+    <text x="64" y="84">SECCIÓN BIOCLIMÁTICA · IMPLANTACIÓN EN LADERA SERRANA</text>
+    <text x="64" y="546">ESC. 1:75 · MURO DE PIEDRA SECA Y CUBIERTA VENTILADA</text>
+    <text x="648" y="546">145 M² REF.</text>
+  </g>
+</svg>

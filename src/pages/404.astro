@@ -1,0 +1,59 @@
+---
+import StudioLayout from '@/layouts/StudioLayout.astro';
+import StudioHeader from '@/components/studio/StudioHeader.astro';
+import StudioFooter from '@/components/studio/StudioFooter.astro';
+import { demosMeta } from '@/config/demos';
+---
+
+<StudioLayout
+  title="Página no encontrada | Bycode Studio"
+  description="La dirección que buscás no existe en Bycode Studio. Podés volver al inicio o recorrer nuestras demos interactivas."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <StudioHeader />
+
+  <main id="contenido-principal" class="studio-section">
+    <div class="studio-container max-w-3xl">
+      <div class="rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-8 sm:p-12">
+        <h1 class="font-display text-4xl font-bold text-[var(--ink)] sm:text-5xl">
+          404 · Esta dirección no existe.
+        </h1>
+        <p class="mt-4 text-base text-[var(--ink-muted)]">
+          Es posible que el enlace haya cambiado o esté mal escrito. Desde acá podés regresar al sitio principal de Bycode Studio o explorar cualquiera de nuestras demos navegables.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href="/"
+            class="motion-btn inline-flex min-h-[46px] items-center justify-center rounded-lg bg-[var(--primary-btn)] px-6 py-3 text-sm font-semibold text-[var(--primary-btn-ink)] no-underline hover:bg-[var(--primary-btn-hover)]"
+          >
+            Volver al inicio
+          </a>
+          <a
+            href="/#presupuestador"
+            class="motion-btn inline-flex min-h-[46px] items-center justify-center rounded-lg border border-[var(--border-strong)] bg-transparent px-6 py-3 text-sm font-semibold text-[var(--ink)] no-underline hover:bg-[var(--surface-band)]"
+          >
+            Ir al presupuestador
+          </a>
+        </div>
+
+        <div class="mt-8 border-t border-[var(--border)] pt-6">
+          <h2 class="font-display text-lg font-bold text-[var(--ink)]">Demos interactivas disponibles</h2>
+          <div class="mt-3 flex flex-wrap gap-2.5">
+            {demosMeta.map((demo) => (
+              <a
+                href={demo.href}
+                class="inline-flex min-h-[40px] items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--ink)] no-underline hover:border-[var(--primary-link)] hover:text-[var(--primary-link)]"
+              >
+                {demo.brandName} ({demo.sector})
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <StudioFooter />
+</StudioLayout>

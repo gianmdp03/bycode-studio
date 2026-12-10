@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Corte arquitectónico longitudinal conceptual de Oficinas Dique Sur">
+  <defs>
+    <pattern id="hatch-brick" width="16" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h16M0 4h16M8 0v4M0 4v4M16 4v4" stroke="#5A534A" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+    <pattern id="hatch-wood" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#E27952" stroke-width="0.9" opacity="0.38"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#1A1816"/>
+  <!-- Architectural coordinate grid -->
+  <g stroke="#2C2925" stroke-width="1">
+    <line x1="80" y1="50" x2="80" y2="530"/>
+    <line x1="240" y1="50" x2="240" y2="530"/>
+    <line x1="400" y1="50" x2="400" y2="530"/>
+    <line x1="560" y1="50" x2="560" y2="530"/>
+    <line x1="720" y1="50" x2="720" y2="530"/>
+    <line x1="50" y1="140" x2="750" y2="140"/>
+    <line x1="50" y1="300" x2="750" y2="300"/>
+    <line x1="50" y1="460" x2="750" y2="460"/>
+  </g>
+  <!-- Ground plane -->
+  <line x1="40" y1="460" x2="760" y2="460" stroke="#F4F1EA" stroke-width="2"/>
+  <rect x="40" y="460" width="720" height="24" fill="#25221E"/>
+  <!-- Existing industrial brick warehouse shell -->
+  <polygon points="90,460 90,210 400,118 710,210 710,460" fill="none" stroke="#B9B3A8" stroke-width="2"/>
+  <rect x="90" y="210" width="24" height="250" fill="url(#hatch-brick)" stroke="#B9B3A8" stroke-width="1.4"/>
+  <rect x="686" y="210" width="24" height="250" fill="url(#hatch-brick)" stroke="#B9B3A8" stroke-width="1.4"/>
+  <!-- Steel roof trusses -->
+  <g stroke="#8F887D" stroke-width="1.2" fill="none">
+    <line x1="114" y1="210" x2="686" y2="210"/>
+    <polyline points="114,210 185,188 185,210 256,166 256,210 328,144 328,210 400,122 400,210 472,144 472,210 544,166 544,210 615,188 615,210 686,210"/>
+  </g>
+  <!-- Inserted acoustic oak studio volume (new intervention in terracotta/sand) -->
+  <rect x="160" y="290" width="230" height="170" fill="url(#hatch-wood)" stroke="#E27952" stroke-width="2"/>
+  <rect x="176" y="310" width="198" height="150" fill="#1F1C19" stroke="#E27952" stroke-width="1.2"/>
+  <!-- Tall industrial glazing & oak conference table -->
+  <rect x="430" y="240" width="210" height="220" fill="#23201C" stroke="#F4F1EA" stroke-width="1.2"/>
+  <g stroke="#5A534A" stroke-width="1">
+    <line x1="500" y1="240" x2="500" y2="460"/>
+    <line x1="570" y1="240" x2="570" y2="460"/>
+    <line x1="430" y1="312" x2="640" y2="312"/>
+    <line x1="430" y1="386" x2="640" y2="386"/>
+  </g>
+  <!-- Suspended linear lighting + oak work table -->
+  <line x1="455" y1="278" x2="615" y2="278" stroke="#E27952" stroke-width="2"/>
+  <line x1="485" y1="210" x2="485" y2="278" stroke="#6E675E" stroke-width="0.9"/>
+  <line x1="585" y1="210" x2="585" y2="278" stroke="#6E675E" stroke-width="0.9"/>
+  <rect x="462" y="408" width="146" height="8" fill="#E27952"/>
+  <line x1="478" y1="416" x2="478" y2="460" stroke="#F4F1EA" stroke-width="2"/>
+  <line x1="592" y1="416" x2="592" y2="460" stroke="#F4F1EA" stroke-width="2"/>
+  <!-- Architectural dimension callouts & elevation markers -->
+  <g stroke="#B9B3A8" stroke-width="0.9">
+    <line x1="90" y1="510" x2="710" y2="510"/>
+    <line x1="90" y1="502" x2="90" y2="518"/>
+    <line x1="400" y1="502" x2="400" y2="518"/>
+    <line x1="710" y1="502" x2="710" y2="518"/>
+  </g>
+  <g fill="#B9B3A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.2">
+    <text x="64" y="84">CORTE LONGITUDINAL A-A · RECONVERSIÓN NAVE INDUSTRIAL</text>
+    <text x="64" y="546">ESC. 1:100 · INTERVENCIÓN ACÚSTICA EN ROBLE Y ACERO</text>
+    <text x="652" y="546">+0.00 M</text>
+    <text x="652" y="132">+6.80 M</text>
+  </g>
+</svg>

@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/* Isolated local variable fonts for Bycode Studio (/) */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/studio/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/fonts/studio/bricolage-grotesque-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/studio/onest-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/studio/onest-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Light theme (default) — Warm Technical Paper & Blueprint Cobalt */
+:root {
+  --bg: #F5F4F0;
+  --bg-header: rgba(245, 244, 240, 0.96);
+  --surface: #FFFFFF;
+  --surface-alt: #FAFAF8;
+  --surface-band: #EAE8E1;
+  --ink: #111315;
+  --ink-muted: #4A4F57;
+  --border: #D4D1C8;
+  --border-subtle: #E5E3DC;
+  --border-strong: #111315;
+  --primary-btn: #1543E0;
+  --primary-btn-hover: #0F34B8;
+  --primary-btn-ink: #FFFFFF;
+  --primary-link: #1543E0;
+  --primary-soft: #E7EDFF;
+  --primary-soft-ink: #1238BA;
+  --primary-ring: #1543E0;
+  --btn-ink-bg: #111315;
+  --btn-ink-text: #F5F4F0;
+  --btn-ink-hover: #252A30;
+  --contrast-bg: #111315;
+  --contrast-surface: #1A1D21;
+  --contrast-ink: #F5F4F0;
+  --contrast-muted: #B4B8C0;
+  --contrast-border: rgba(255, 255, 255, 0.16);
+  --contrast-link: #8EB0FF;
+  --accent-warn: #C2410C;
+  --wa-bg: #126B3F;
+  --wa-hover: #0D5531;
+  --wa-text: #126B3F;
+  --focus-ring: #1543E0;
+  --logo-bg: #111315;
+  --logo-ink: #F5F4F0;
+  --logo-dot: #1543E0;
+}
+
+/* Dark theme — Architectural Blueprint Graphite (all pairs verified WCAG AA >= 4.8:1) */
+:root[data-theme="dark"] {
+  --bg: #0E1013;
+  --bg-header: rgba(14, 16, 19, 0.96);
+  --surface: #16191F;
+  --surface-alt: #1C2028;
+  --surface-band: #13161B;
+  --ink: #F2F1EC;
+  --ink-muted: #B5BBC6;
+  --border: #2C323D;
+  --border-subtle: #232832;
+  --border-strong: #4A5466;
+  --primary-btn: #2452EB;
+  --primary-btn-hover: #1A43CE;
+  --primary-btn-ink: #FFFFFF;
+  --primary-link: #8EB0FF;
+  --primary-soft: #1B2747;
+  --primary-soft-ink: #AEC6FF;
+  --primary-ring: #8EB0FF;
+  --btn-ink-bg: #F2F1EC;
+  --btn-ink-text: #0E1013;
+  --btn-ink-hover: #DCE0E8;
+  --contrast-bg: #16191F;
+  --contrast-surface: #1E222B;
+  --contrast-ink: #F2F1EC;
+  --contrast-muted: #B5BBC6;
+  --contrast-border: #2E3542;
+  --contrast-link: #8EB0FF;
+  --accent-warn: #FB923C;
+  --wa-bg: #16844D;
+  --wa-hover: #126B3F;
+  --wa-text: #6EE7A8;
+  --focus-ring: #8EB0FF;
+  --logo-bg: #F2F1EC;
+  --logo-ink: #0E1013;
+  --logo-dot: #2452EB;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 5.5rem;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    line-height: 1.12;
+  }
+
+  ::selection {
+    background-color: var(--primary-btn);
+    color: var(--primary-btn-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  .studio-dark :focus-visible {
+    outline-color: #8EB0FF;
+  }
+
+  a, button, summary, input, select, textarea {
+    touch-action: manipulation;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+  }
+}
+
+.studio-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+
+.studio-section {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.motion-btn {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-btn:hover {
+  transform: translateY(-1px);
+}
+.motion-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.motion-card {
+  transition-property: transform, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-card:hover {
+  transform: translateY(-3px);
+}
+
+.js-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition-property: transform, opacity;
+  transition-duration: 420ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-reveal-ready [data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+details[data-faq] summary::-webkit-details-marker {
+  display: none;
+}
+details[data-faq] summary .faq-icon {
+  transition-property: transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+details[data-faq][open] summary .faq-icon {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-btn,
+  .motion-card,
+  .js-reveal-ready [data-reveal],
+  details[data-faq] summary .faq-icon {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+  .js-reveal-ready [data-reveal] {
+    opacity: 1 !important;
+  }
+}

@@ -1,0 +1,69 @@
+---
+import { siteConfig } from '@/config/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImagePath: string;
+  ogImageAlt: string;
+  noindex?: boolean;
+  preloadFonts?: readonly string[];
+  jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
+  themeColor?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImagePath,
+  ogImageAlt,
+  noindex = false,
+  preloadFonts = [],
+  jsonLd,
+  themeColor = '#F5F4F0',
+} = Astro.props;
+
+const cleanPath = canonicalPath === '/' ? '/' : canonicalPath.replace(/\/+$/, '');
+const canonicalUrl = `${siteConfig.siteUrl}${cleanPath}`;
+const ogImageUrl = ogImagePath.startsWith('http')
+  ? ogImagePath
+  : `${siteConfig.siteUrl}${ogImagePath.startsWith('/') ? ogImagePath : `/${ogImagePath}`}`;
+const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<meta name="theme-color" content={themeColor} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+{preloadFonts.map((href) => (
+  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+))}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={siteConfig.ogLocale} />
+<meta property="og:site_name" content={siteConfig.brandName} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogImageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+
+{jsonLdList.map((schema) => (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}
