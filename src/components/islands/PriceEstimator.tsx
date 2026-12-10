@@ -29,42 +29,35 @@ export default function PriceEstimator() {
   const [currency, setCurrency] = useState<CurrencyCode>('USD');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const [showPreview, setShowPreview] = useState<boolean>(false);
-  const [preselectNotice, setPreselectNotice] = useState<string>('');
   const [hydrated, setHydrated] = useState<boolean>(false);
 
   const arsAvailable = isArsConversionAvailable(pricingConfig.exchangeRate);
 
   useEffect(() => {
     setHydrated(true);
-    const applyPreselect = (raw: string | null | undefined, announce: boolean) => {
+    const applyPreselect = (raw: string | null | undefined) => {
       if (!isValidProjectType(raw)) return;
       setProjectType(raw);
-      if (announce) {
-        const match = pricingConfig.projectTypes.find((p) => p.id === raw);
-        if (match) {
-          setPreselectNotice(`Categoría preseleccionada: ${match.label}.`);
-        }
-      }
     };
 
     if (window.__BYCODE_PRESELECT__) {
-      applyPreselect(window.__BYCODE_PRESELECT__, true);
+      applyPreselect(window.__BYCODE_PRESELECT__);
     } else {
       const fromUrl = parseProjectTypeParam(window.location.search);
       if (fromUrl) {
-        applyPreselect(fromUrl, false);
+        applyPreselect(fromUrl);
       }
     }
 
     const onSelectEvent = (evt: Event) => {
       const detail = (evt as CustomEvent<{ projectType?: string }>).detail;
-      applyPreselect(detail?.projectType, true);
+      applyPreselect(detail?.projectType);
     };
 
     const onPopState = () => {
       const fromUrl = parseProjectTypeParam(window.location.search);
       if (fromUrl) {
-        applyPreselect(fromUrl, false);
+        applyPreselect(fromUrl);
       }
     };
 
@@ -113,7 +106,6 @@ export default function PriceEstimator() {
     setTimeline(DEFAULT_TIMELINE);
     setCurrency('USD');
     setCopyStatus('idle');
-    setPreselectNotice('Selección restablecida a los valores iniciales.');
   };
 
   const handleCopyMessage = async () => {
@@ -132,24 +124,6 @@ export default function PriceEstimator() {
     >
       {/* Configurator controls */}
       <div class="space-y-8 lg:col-span-7">
-        {preselectNotice && (
-          <div
-            role="status"
-            aria-live="polite"
-            class="flex items-center justify-between gap-3 rounded-lg border border-[var(--primary-ring)] bg-[var(--primary-soft)] px-4 py-3 text-sm font-medium text-[var(--primary-soft-ink)]"
-          >
-            <span>{preselectNotice}</span>
-            <button
-              type="button"
-              onClick={() => setPreselectNotice('')}
-              class="min-h-[32px] cursor-pointer rounded-md border border-[var(--primary-ring)]/30 bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--primary-soft-ink)] no-underline hover:border-[var(--primary-ring)]"
-              aria-label="Cerrar aviso"
-            >
-              Cerrar
-            </button>
-          </div>
-        )}
-
         {/* 1. Tipo de proyecto */}
         <div
           role="group"
@@ -191,7 +165,6 @@ export default function PriceEstimator() {
                         onChange={() => {
                           setProjectType(pt.id);
                           setCopyStatus('idle');
-                          setPreselectNotice('');
                         }}
                         class="mt-1 h-4 w-4 shrink-0 accent-[var(--primary-btn)]"
                       />
