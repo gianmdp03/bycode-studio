@@ -8,19 +8,23 @@ const { defaultTheme = 'light' } = Astro.props;
 
 <script is:inline define:vars={{ defaultTheme }}>
   (() => {
-    try {
-      const stored = localStorage.getItem('bycode-theme');
-      const theme =
-        stored === 'dark' || stored === 'light'
-          ? stored
-          : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : defaultTheme;
-      document.documentElement.dataset.theme = theme;
-      document.documentElement.style.colorScheme = theme;
-    } catch {
-      document.documentElement.dataset.theme = defaultTheme;
-      document.documentElement.style.colorScheme = defaultTheme;
-    }
+    const resolveAndApply = (doc, fallback) => {
+      try {
+        const stored = localStorage.getItem('bycode-theme');
+        const theme =
+          stored === 'dark' || stored === 'light'
+            ? stored
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : fallback;
+        doc.documentElement.dataset.theme = theme;
+        doc.documentElement.style.colorScheme = theme;
+      } catch {
+        doc.documentElement.dataset.theme = fallback;
+        doc.documentElement.style.colorScheme = fallback;
+      }
+    };
+
+    resolveAndApply(document, defaultTheme);
   })();
 </script>

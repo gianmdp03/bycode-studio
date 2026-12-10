@@ -38,7 +38,10 @@ const teamImages = {
           </svg>
         </span>
         <span>
-          <strong class="block font-display text-lg font-semibold leading-tight text-[var(--ink)]">
+          <strong
+            transition:name="demo-brand-salud"
+            class="block font-display text-lg font-semibold leading-tight text-[var(--ink)]"
+          >
             {saludContent.brandName}
           </strong>
           <span class="block text-xs text-[var(--muted)]">{saludContent.tagline}</span>
@@ -146,7 +149,10 @@ const teamImages = {
           </div>
 
           <div class="lg:col-span-6">
-            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--soft)]">
+            <figure
+              transition:name="demo-media-salud"
+              class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--soft)]"
+            >
               <Picture
                 src={heroClinicImg}
                 formats={['avif', 'webp']}
@@ -177,8 +183,12 @@ const teamImages = {
         </div>
 
         <div class="mt-12 grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-2">
-          {saludContent.specialties.map((spec) => (
-            <article class="flex flex-col justify-between border-t border-[var(--border)] pt-6">
+          {saludContent.specialties.map((spec, index) => (
+            <article
+              data-reveal
+              style={`--reveal-delay: ${(index % 2) * 65}ms;`}
+              class="flex flex-col justify-between border-t border-[var(--border)] pt-6"
+            >
               <div>
                 <span class="inline-block rounded-full bg-[var(--soft)] px-3 py-1 text-xs font-medium text-[var(--primary-text)]">
                   {spec.area}
@@ -208,7 +218,7 @@ const teamImages = {
     <section id="instalaciones" class="salud-section border-b border-[var(--border)]">
       <div class="salud-container">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-          <div class="lg:col-span-6">
+          <div data-reveal class="lg:col-span-6">
             <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--soft)]">
               <Picture
                 src={facilityLoungeImg}
@@ -223,7 +233,7 @@ const teamImages = {
             </figure>
           </div>
 
-          <div class="lg:col-span-6">
+          <div data-reveal style="--reveal-delay: 80ms;" class="lg:col-span-6">
             <h2 class="font-display text-3xl font-semibold text-[var(--ink)] sm:text-4xl">
               {saludContent.facilities.heading}
             </h2>
@@ -267,8 +277,12 @@ const teamImages = {
         </div>
 
         <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-          {saludContent.team.members.map((member) => (
-            <article class="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+          {saludContent.team.members.map((member, index) => (
+            <article
+              data-reveal
+              style={`--reveal-delay: ${index * 70}ms;`}
+              class="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]"
+            >
               <Picture
                 src={teamImages[member.imageKey]}
                 formats={['avif', 'webp']}
@@ -491,9 +505,13 @@ const teamImages = {
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <p class="mt-3 max-w-[66ch] text-sm leading-relaxed text-[var(--muted)] sm:text-base">
-                {item.answer}
-              </p>
+              <div class="faq-panel">
+                <div class="faq-panel-inner">
+                  <p class="mt-3 max-w-[66ch] text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+                    {item.answer}
+                  </p>
+                </div>
+              </div>
             </details>
           ))}
         </div>
@@ -527,121 +545,141 @@ const teamImages = {
   </footer>
 
   <script>
-    import { initThemeToggle } from '@/scripts/theme';
     import { validatePersonName, sanitizeText } from '@/lib/validation';
     import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
     import { copyMessageToClipboard } from '@/scripts/whatsapp-fallback';
 
-    initThemeToggle();
+    let saludKeydownBound = false;
 
-    const menuBtn = document.getElementById('salud-menu-toggle');
-    const mobileNav = document.getElementById('salud-mobile-nav');
-    if (menuBtn && mobileNav) {
-      const close = () => {
-        mobileNav.setAttribute('hidden', '');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      };
-      menuBtn.addEventListener('click', () => {
-        const open = !mobileNav.hasAttribute('hidden');
-        if (open) close();
-        else {
-          mobileNav.removeAttribute('hidden');
-          menuBtn.setAttribute('aria-expanded', 'true');
-        }
-      });
-      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
-          close();
-          menuBtn.focus();
-        }
-      });
-    }
-
-    const selectSpecialty = document.getElementById('salud-especialidad') as HTMLSelectElement | null;
-    document.querySelectorAll<HTMLElement>('[data-select-specialty]').forEach((link) => {
-      link.addEventListener('click', () => {
-        const value = link.getAttribute('data-select-specialty');
-        if (selectSpecialty && value) {
-          selectSpecialty.value = value;
-        }
-      });
-    });
-
-    const form = document.getElementById('salud-booking-form') as HTMLFormElement | null;
-    const nameInput = document.getElementById('salud-nombre') as HTMLInputElement | null;
-    const nameErr = document.getElementById('salud-nombre-error');
-    const resultBox = document.getElementById('salud-booking-result');
-    const summaryEl = document.getElementById('salud-booking-summary');
-    const actionsEl = document.getElementById('salud-booking-actions');
-    const copyFeedback = document.getElementById('salud-copy-feedback');
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
-
-      const nameVal = sanitizeText(nameInput.value, 80);
-      const check = validatePersonName(nameVal);
-      if (!check.valid) {
-        nameErr.textContent = check.error ?? 'Ingresá tu nombre.';
-        nameErr.classList.remove('hidden');
-        nameInput.setAttribute('aria-invalid', 'true');
-        nameInput.focus();
-        return;
-      }
-
-      nameErr.classList.add('hidden');
-      nameInput.removeAttribute('aria-invalid');
-
-      const especialidad = (document.getElementById('salud-especialidad') as HTMLSelectElement)?.value ?? '';
-      const tipo = (document.getElementById('salud-tipo') as HTMLSelectElement)?.value ?? '';
-      const franja = (document.getElementById('salud-franja') as HTMLSelectElement)?.value ?? '';
-
-      summaryEl.textContent = `Paciente de ejemplo: ${nameVal} · Especialidad: ${especialidad} · Modalidad: ${tipo} · Preferencia: ${franja}.`;
-
-      const message = buildDemoInquiryMessage({
-        demoName: 'Clínica Albor',
-        sector: 'salud y consultorios',
-        detailLines: [
-          `Consulta simulada desde la demo:`,
-          `- Nombre de prueba: ${nameVal}`,
-          `- Especialidad elegida: ${especialidad}`,
-          `- Tipo de consulta: ${tipo}`,
-          `- Franja preferida: ${franja}`,
-        ],
-      });
-
-      const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
-      actionsEl.innerHTML = '';
-      if (copyFeedback) copyFeedback.textContent = '';
-
-      if (wa.configured && wa.url) {
-        const a = document.createElement('a');
-        a.href = wa.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className =
-          'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)]';
-        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
-        actionsEl.appendChild(a);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className =
-          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]';
-        btn.textContent = 'Copiar mensaje de consulta para Bycode Studio';
-        btn.addEventListener('click', async () => {
-          const ok = await copyMessageToClipboard(wa.message);
-          if (copyFeedback) {
-            copyFeedback.textContent = ok
-              ? 'Mensaje copiado. Cuando se configure el número definitivo de WhatsApp, se abrirá el chat directo con Bycode Studio.'
-              : 'No se pudo copiar automáticamente.';
+    function initSaludPage() {
+      const menuBtn = document.getElementById('salud-menu-toggle');
+      const mobileNav = document.getElementById('salud-mobile-nav');
+      if (menuBtn && mobileNav && menuBtn.dataset.menuBound !== 'true') {
+        menuBtn.dataset.menuBound = 'true';
+        const close = () => {
+          mobileNav.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        };
+        menuBtn.addEventListener('click', () => {
+          const open = !mobileNav.hasAttribute('hidden');
+          if (open) close();
+          else {
+            mobileNav.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
           }
         });
-        actionsEl.appendChild(btn);
+        mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
       }
 
-      resultBox.removeAttribute('hidden');
-    });
+      if (!saludKeydownBound) {
+        saludKeydownBound = true;
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const nav = document.getElementById('salud-mobile-nav');
+          const btn = document.getElementById('salud-menu-toggle');
+          if (nav && btn && !nav.hasAttribute('hidden')) {
+            nav.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+          }
+        });
+      }
+
+      const selectSpecialty = document.getElementById('salud-especialidad') as HTMLSelectElement | null;
+      document.querySelectorAll<HTMLElement>('[data-select-specialty]').forEach((link) => {
+        if (link.dataset.specialtyBound === 'true') return;
+        link.dataset.specialtyBound = 'true';
+        link.addEventListener('click', () => {
+          const value = link.getAttribute('data-select-specialty');
+          if (selectSpecialty && value) {
+            selectSpecialty.value = value;
+          }
+        });
+      });
+
+      const form = document.getElementById('salud-booking-form') as HTMLFormElement | null;
+      const nameInput = document.getElementById('salud-nombre') as HTMLInputElement | null;
+      const nameErr = document.getElementById('salud-nombre-error');
+      const resultBox = document.getElementById('salud-booking-result');
+      const summaryEl = document.getElementById('salud-booking-summary');
+      const actionsEl = document.getElementById('salud-booking-actions');
+      const copyFeedback = document.getElementById('salud-copy-feedback');
+
+      if (form && form.dataset.formBound !== 'true') {
+        form.dataset.formBound = 'true';
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
+
+          const nameVal = sanitizeText(nameInput.value, 80);
+          const check = validatePersonName(nameVal);
+          if (!check.valid) {
+            nameErr.textContent = check.error ?? 'Ingresá tu nombre.';
+            nameErr.classList.remove('hidden');
+            nameInput.setAttribute('aria-invalid', 'true');
+            nameInput.focus();
+            return;
+          }
+
+          nameErr.classList.add('hidden');
+          nameInput.removeAttribute('aria-invalid');
+
+          const especialidad = (document.getElementById('salud-especialidad') as HTMLSelectElement)?.value ?? '';
+          const tipo = (document.getElementById('salud-tipo') as HTMLSelectElement)?.value ?? '';
+          const franja = (document.getElementById('salud-franja') as HTMLSelectElement)?.value ?? '';
+
+          summaryEl.textContent = `Paciente de ejemplo: ${nameVal} · Especialidad: ${especialidad} · Modalidad: ${tipo} · Preferencia: ${franja}.`;
+
+          const message = buildDemoInquiryMessage({
+            demoName: 'Clínica Albor',
+            sector: 'salud y consultorios',
+            detailLines: [
+              `Consulta simulada desde la demo:`,
+              `- Nombre de prueba: ${nameVal}`,
+              `- Especialidad elegida: ${especialidad}`,
+              `- Tipo de consulta: ${tipo}`,
+              `- Franja preferida: ${franja}`,
+            ],
+          });
+
+          const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
+          actionsEl.innerHTML = '';
+          if (copyFeedback) copyFeedback.textContent = '';
+
+          if (wa.configured && wa.url) {
+            const a = document.createElement('a');
+            a.href = wa.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className =
+              'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] no-underline hover:bg-[var(--primary-hover)]';
+            a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+            actionsEl.appendChild(a);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-[var(--primary-ink)] hover:bg-[var(--primary-hover)]';
+            btn.textContent = 'Copiar mensaje de consulta para Bycode Studio';
+            btn.addEventListener('click', async () => {
+              const ok = await copyMessageToClipboard(wa.message);
+              if (copyFeedback) {
+                copyFeedback.textContent = ok
+                  ? 'Mensaje copiado. Cuando se configure el número definitivo de WhatsApp, se abrirá el chat directo con Bycode Studio.'
+                  : 'No se pudo copiar automáticamente.';
+              }
+            });
+            actionsEl.appendChild(btn);
+          }
+
+          resultBox.removeAttribute('hidden');
+          resultBox.classList.remove('result-appear');
+          void resultBox.offsetWidth;
+          resultBox.classList.add('result-appear');
+        });
+      }
+    }
+
+    document.addEventListener('astro:page-load', initSaludPage);
   </script>
 </SaludLayout>

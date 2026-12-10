@@ -152,6 +152,19 @@
   padding-block: clamp(76px, 9.5vw, 136px);
 }
 
+/* Theme View Transition circular reveal */
+html[data-theme-transition="true"]::view-transition-old(root),
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-transition="true"]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-theme-transition="true"]::view-transition-new(root) {
+  z-index: 2;
+}
+
 .motion-btn {
   transition-property: transform, opacity;
   transition-duration: 200ms;
@@ -159,6 +172,9 @@
 }
 .motion-btn:hover {
   transform: translateY(-1px);
+}
+.motion-btn:active {
+  transform: translateY(0) scale(0.985);
 }
 
 .project-media {
@@ -170,6 +186,37 @@
   transform: scale(1.025);
 }
 
+/* Global scroll reveal */
+.js-reveal-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: none;
+}
+.js-reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition-property: transform, opacity;
+  transition-duration: 420ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Architectural SVG line-drawing animation triggered by global IntersectionObserver */
+.js-reveal-ready [data-svg-draw]:not(.is-visible) .svg-draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: none;
+}
+.js-reveal-ready [data-svg-draw].is-visible .svg-draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition-property: stroke-dashoffset;
+  transition-duration: 900ms;
+  transition-timing-function: ease-out;
+  transition-delay: var(--draw-delay, 0ms);
+}
+
+/* Native dialog & backdrop GPU animation with @starting-style */
 dialog.pro-dialog {
   padding: 0;
   border: 1px solid var(--dialog-border);
@@ -181,15 +228,78 @@ dialog.pro-dialog {
   margin: auto;
   border-radius: 4px;
   overflow-y: auto;
+  opacity: 0;
+  transform: scale(0.96) translateY(8px);
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+dialog.pro-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+@starting-style {
+  dialog.pro-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
 }
 dialog.pro-dialog::backdrop {
   background-color: rgba(10, 9, 8, 0.78);
+  opacity: 0;
+  transition-property: opacity, overlay, display;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+dialog.pro-dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog.pro-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Form result entrance */
+@keyframes pro-result-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.result-appear {
+  animation: pro-result-appear 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .motion-btn,
-  .project-media {
+  .project-media,
+  .js-reveal-ready [data-reveal],
+  .js-reveal-ready [data-svg-draw] .svg-draw-line,
+  dialog.pro-dialog,
+  dialog.pro-dialog::backdrop {
     transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
     transform: none !important;
+  }
+  .js-reveal-ready [data-reveal] {
+    opacity: 1 !important;
+  }
+  .js-reveal-ready [data-svg-draw] .svg-draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+  .result-appear {
+    animation: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
   }
 }

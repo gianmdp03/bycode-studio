@@ -42,7 +42,9 @@
 /* Light theme (default) — Warm Technical Paper & Blueprint Cobalt */
 :root {
   --bg: #F5F4F0;
-  --bg-header: rgba(245, 244, 240, 0.96);
+  --bg-header: rgba(245, 244, 240, 0.88);
+  --bg-header-scrolled: rgba(245, 244, 240, 0.985);
+  --border-header-scrolled: #B7B3A8;
   --surface: #FFFFFF;
   --surface-alt: #FAFAF8;
   --surface-band: #EAE8E1;
@@ -80,7 +82,9 @@
 /* Dark theme — Architectural Blueprint Graphite (all pairs verified WCAG AA >= 4.8:1) */
 :root[data-theme="dark"] {
   --bg: #0E1013;
-  --bg-header: rgba(14, 16, 19, 0.96);
+  --bg-header: rgba(14, 16, 19, 0.88);
+  --bg-header-scrolled: rgba(14, 16, 19, 0.985);
+  --border-header-scrolled: #3D4554;
   --surface: #16191F;
   --surface-alt: #1C2028;
   --surface-band: #13161B;
@@ -179,6 +183,65 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Sticky header contrast boost via GPU opacity overlay */
+header[data-sticky-header]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--bg-header-scrolled);
+  border-bottom: 1px solid var(--border-header-scrolled);
+  opacity: 0;
+  pointer-events: none;
+  transition-property: opacity;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+header[data-sticky-header].is-scrolled::before {
+  opacity: 1;
+}
+
+/* Theme View Transition circular reveal */
+html[data-theme-transition="true"]::view-transition-old(root),
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-transition="true"]::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-theme-transition="true"]::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Pure CSS Hero staggered entrance (LCP-safe h1 starts at opacity 0.01) */
+@keyframes studio-hero-lcp {
+  from {
+    opacity: 0.01;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes studio-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-enter-lcp {
+  animation: studio-hero-lcp 380ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+.hero-enter {
+  animation: studio-hero-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+}
+
 .motion-btn {
   transition-property: transform, opacity;
   transition-duration: 180ms;
@@ -200,39 +263,116 @@
   transform: translateY(-3px);
 }
 
-.js-reveal-ready [data-reveal] {
+/* Demos showcase preview scale & arrow nudge */
+.demo-preview-img {
+  transition-property: transform;
+  transition-duration: 360ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.demo-card:hover .demo-preview-img {
+  transform: scale(1.03);
+}
+.demo-arrow {
+  transition-property: transform;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.demo-card:hover .demo-arrow,
+.demo-cta:hover .demo-arrow {
+  transform: translateX(4px);
+}
+
+/* Estimator tactile options (transform only, no box-shadow animation) */
+.estimator-option {
+  transition-property: transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.estimator-option:hover {
+  transform: translateY(-2px);
+}
+.estimator-option:active {
+  transform: scale(0.985);
+}
+
+/* Global scroll reveal with --reveal-delay stagger */
+.js-reveal-ready [data-reveal]:not(.is-visible) {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(16px);
+  transition: none;
+}
+.js-reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
   transition-property: transform, opacity;
   transition-duration: 420ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
 }
-.js-reveal-ready [data-reveal="visible"] {
-  opacity: 1;
-  transform: translateY(0);
+.js-reveal-ready .motion-card[data-reveal].is-visible:hover {
+  transform: translateY(-3px);
+  transition-duration: 240ms;
+  transition-delay: 0ms;
 }
 
+/* FAQ smooth CSS Grid accordion (native fallback without JS) */
 details[data-faq] summary::-webkit-details-marker {
   display: none;
 }
 details[data-faq] summary .faq-icon {
   transition-property: transform;
-  transition-duration: 200ms;
+  transition-duration: 220ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 details[data-faq][open] summary .faq-icon {
   transform: rotate(45deg);
 }
+details[data-faq][data-closing="true"] summary .faq-icon {
+  transform: rotate(0deg);
+}
+.faq-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: 280ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.js-faq-ready details[data-faq]:not([data-expanded="true"]) .faq-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-enter-lcp,
+  .hero-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
   .motion-btn,
   .motion-card,
+  .demo-preview-img,
+  .demo-arrow,
+  .estimator-option,
+  .faq-panel,
+  header[data-sticky-header]::before,
   .js-reveal-ready [data-reveal],
   details[data-faq] summary .faq-icon {
     transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
     transform: none !important;
   }
   .js-reveal-ready [data-reveal] {
     opacity: 1 !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
   }
 }

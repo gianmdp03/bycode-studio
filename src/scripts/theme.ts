@@ -2,8 +2,40 @@ export type ThemeMode = 'light' | 'dark';
 
 const STORAGE_KEY = 'bycode-theme';
 
+let globalListenersBound = false;
+
+interface ViewTransitionLike {
+  ready: Promise<void>;
+  finished: Promise<void>;
+}
+
+type DocumentWithVT = Document & {
+  startViewTransition?: (updateCallback: () => void) => ViewTransitionLike;
+};
+
 function getCurrentTheme(): ThemeMode {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+export function resolveTheme(defaultTheme?: string): ThemeMode {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') {
+      return stored;
+    }
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+
+  if (
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  ) {
+    return 'dark';
+  }
+
+  return defaultTheme === 'dark' ? 'dark' : 'light';
 }
 
 function syncToggleButtons(theme: ThemeMode): void {
@@ -43,23 +75,110 @@ export function applyTheme(theme: ThemeMode, persist = true): void {
   syncToggleButtons(theme);
 }
 
+function toggleThemeWithTransition(btn: HTMLButtonElement): void {
+  const next: ThemeMode = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+  const doc = document as DocumentWithVT;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (typeof doc.startViewTransition !== 'function' || reducedMotion) {
+    applyTheme(next, true);
+    return;
+  }
+
+  const rect = btn.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  try {
+    document.documentElement.dataset.themeTransition = 'true';
+    const transition = doc.startViewTransition(() => {
+      applyTheme(next, true);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 420,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          }
+        );
+      })
+      .catch(() => {
+        // Fallback already applied inside callback
+      });
+
+    transition.finished
+      .catch(() => {
+        // Ignore skipped transitions on rapid toggling
+      })
+      .finally(() => {
+        delete document.documentElement.dataset.themeTransition;
+      });
+  } catch {
+    delete document.documentElement.dataset.themeTransition;
+    applyTheme(next, true);
+  }
+}
+
 export function initThemeToggle(): void {
   if (typeof document === 'undefined') return;
 
-  syncToggleButtons(getCurrentTheme());
+  const fallback = document.documentElement.dataset.defaultTheme;
+  const activeTheme =
+    document.documentElement.dataset.theme === 'dark' ||
+    document.documentElement.dataset.theme === 'light'
+      ? getCurrentTheme()
+      : resolveTheme(fallback);
+
+  document.documentElement.dataset.theme = activeTheme;
+  document.documentElement.style.colorScheme = activeTheme;
+  syncToggleButtons(activeTheme);
 
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
     if (btn.dataset.themeBound === 'true') return;
     btn.dataset.themeBound = 'true';
     btn.addEventListener('click', () => {
-      const next: ThemeMode = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-      applyTheme(next, true);
+      toggleThemeWithTransition(btn);
     });
   });
 
-  window.addEventListener('storage', (evt) => {
-    if (evt.key === STORAGE_KEY && (evt.newValue === 'dark' || evt.newValue === 'light')) {
-      applyTheme(evt.newValue, false);
-    }
-  });
+  if (!globalListenersBound) {
+    globalListenersBound = true;
+
+    window.addEventListener('storage', (evt) => {
+      if (evt.key === STORAGE_KEY && (evt.newValue === 'dark' || evt.newValue === 'light')) {
+        applyTheme(evt.newValue, false);
+      }
+    });
+
+    document.addEventListener('astro:before-swap', (evt) => {
+      const swapEvent = evt as Event & { newDocument?: Document };
+      const newDoc = swapEvent.newDocument;
+      if (!newDoc) return;
+      const newDefault = newDoc.documentElement.dataset.defaultTheme;
+      const theme = resolveTheme(newDefault);
+      newDoc.documentElement.dataset.theme = theme;
+      newDoc.documentElement.style.colorScheme = theme;
+    });
+
+    document.addEventListener('astro:after-swap', () => {
+      const newDefault = document.documentElement.dataset.defaultTheme;
+      const theme = resolveTheme(newDefault);
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+      syncToggleButtons(theme);
+    });
+  }
 }

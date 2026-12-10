@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import SeoHead from '@/components/common/SeoHead.astro';
 import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
 import { siteConfig } from '@/config/site';
@@ -16,7 +17,7 @@ const {
 ---
 
 <!doctype html>
-<html lang={siteConfig.htmlLang}>
+<html lang={siteConfig.htmlLang} data-default-theme="light">
   <head>
     <SeoHead
       title={title}
@@ -31,6 +32,7 @@ const {
         '/fonts/gastronomia/karla-latin.woff2',
       ]}
     />
+    <ClientRouter />
     <ThemeInitScript defaultTheme="light" />
   </head>
   <body>
@@ -42,5 +44,11 @@ const {
     </a>
 
     <slot />
+
+    <script>
+      import { initCommonPageLifecycle } from '@/scripts/common-page';
+
+      initCommonPageLifecycle();
+    </script>
   </body>
 </html>

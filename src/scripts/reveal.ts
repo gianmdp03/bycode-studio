@@ -1,15 +1,42 @@
 /**
- * Un único IntersectionObserver liviano para revelaciones opcionales.
+ * Sistema único y liviano de Scroll Reveal (y trazado SVG) con IntersectionObserver.
  * - Si JS falla o prefers-reduced-motion está activo, todo queda visible por defecto.
  * - Cada elemento se revela una sola vez y ejecuta unobserve inmediatamente.
+ * - Soporta re-inicialización limpia en navegaciones de Astro ClientRouter.
  */
+let activeObserver: IntersectionObserver | null = null;
+
+function markVisible(el: Element): void {
+  el.classList.add('is-visible');
+  if (el.hasAttribute('data-reveal')) {
+    el.setAttribute('data-reveal', 'visible');
+  }
+}
+
 export function initScrollReveals(): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!('IntersectionObserver' in window)) return;
 
-  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
-  if (!nodes.length) return;
+  if (activeObserver) {
+    activeObserver.disconnect();
+    activeObserver = null;
+  }
+
+  const nodes = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-reveal], [data-svg-draw]')
+  );
+  if (!nodes.length) {
+    document.documentElement.classList.remove('js-reveal-ready');
+    return;
+  }
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    document.documentElement.classList.remove('js-reveal-ready');
+    for (const el of nodes) {
+      markVisible(el);
+    }
+    return;
+  }
 
   document.documentElement.classList.add('js-reveal-ready');
 
@@ -17,9 +44,10 @@ export function initScrollReveals(): void {
   const pending: HTMLElement[] = [];
 
   for (const el of nodes) {
+    if (el.classList.contains('is-visible')) continue;
     const rect = el.getBoundingClientRect();
-    if (rect.top < viewportH * 0.92) {
-      el.setAttribute('data-reveal', 'visible');
+    if (rect.top < viewportH * 0.92 && rect.bottom > 0) {
+      markVisible(el);
     } else {
       pending.push(el);
     }
@@ -27,19 +55,19 @@ export function initScrollReveals(): void {
 
   if (!pending.length) return;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
+  activeObserver = new IntersectionObserver(
+    (entries, observer) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          entry.target.setAttribute('data-reveal', 'visible');
+          markVisible(entry.target);
           observer.unobserve(entry.target);
         }
       }
     },
-    { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
   );
 
   for (const el of pending) {
-    observer.observe(el);
+    activeObserver.observe(el);
   }
 }

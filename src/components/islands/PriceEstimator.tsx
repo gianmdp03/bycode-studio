@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   pricingConfig,
   type CurrencyCode,
@@ -6,7 +6,7 @@ import {
   type ProjectType,
   type TimelineId,
 } from '@/config/pricing';
-import { isArsConversionAvailable } from '@/lib/currency';
+import { formatRange, isArsConversionAvailable } from '@/lib/currency';
 import { calculateEstimate, isValidProjectType } from '@/lib/pricing';
 import { parseProjectTypeParam } from '@/lib/validation';
 import { buildEstimatorMessage, buildWhatsAppLink } from '@/lib/whatsapp';
@@ -90,6 +90,74 @@ export default function PriceEstimator() {
     [projectType, selectedFeatures, timeline, currency, arsAvailable]
   );
 
+  const [displayedRange, setDisplayedRange] = useState<string>(estimate.formattedRange);
+  const displayedValuesRef = useRef<{ min: number; max: number; currency: CurrencyCode }>({
+    min: estimate.min,
+    max: estimate.max,
+    currency: estimate.currency,
+  });
+  const rafIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const prev = displayedValuesRef.current;
+    const targetMin = estimate.min;
+    const targetMax = estimate.max;
+    const targetCurrency = estimate.currency;
+
+    if (rafIdRef.current !== null) {
+      window.cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (
+      reducedMotion ||
+      prev.currency !== targetCurrency ||
+      (prev.min === targetMin && prev.max === targetMax)
+    ) {
+      displayedValuesRef.current = { min: targetMin, max: targetMax, currency: targetCurrency };
+      setDisplayedRange(estimate.formattedRange);
+      return;
+    }
+
+    const startMin = prev.min;
+    const startMax = prev.max;
+    const duration = 180;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      const curMin = Math.round(startMin + (targetMin - startMin) * eased);
+      const curMax = Math.round(startMax + (targetMax - startMax) * eased);
+
+      displayedValuesRef.current = { min: curMin, max: curMax, currency: targetCurrency };
+
+      if (progress < 1) {
+        setDisplayedRange(formatRange(curMin, Math.max(curMin, curMax), targetCurrency));
+        rafIdRef.current = window.requestAnimationFrame(tick);
+      } else {
+        displayedValuesRef.current = { min: targetMin, max: targetMax, currency: targetCurrency };
+        setDisplayedRange(estimate.formattedRange);
+        rafIdRef.current = null;
+      }
+    };
+
+    rafIdRef.current = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+  }, [estimate.min, estimate.max, estimate.currency, estimate.formattedRange]);
+
   const whatsappMessage = useMemo(() => buildEstimatorMessage(estimate), [estimate]);
   const whatsappLink = useMemo(() => buildWhatsAppLink(whatsappMessage), [whatsappMessage]);
 
@@ -146,7 +214,7 @@ export default function PriceEstimator() {
               return (
                 <label
                   key={pt.id}
-                  class={`flex cursor-pointer flex-col justify-between rounded-lg border p-4 ${
+                  class={`estimator-option flex cursor-pointer flex-col justify-between rounded-lg border p-4 ${
                     checked
                       ? 'border-[var(--primary-ring)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary-ring)]'
                       : 'border-[var(--border)] bg-[var(--surface-alt)] hover:border-[var(--border-strong)]'
@@ -207,7 +275,7 @@ export default function PriceEstimator() {
               return (
                 <label
                   key={feat.id}
-                  class={`flex cursor-pointer flex-col justify-between rounded-lg border p-4 ${
+                  class={`estimator-option flex cursor-pointer flex-col justify-between rounded-lg border p-4 ${
                     checked
                       ? 'border-[var(--primary-ring)] bg-[var(--primary-soft)]'
                       : 'border-[var(--border)] bg-[var(--surface-alt)] hover:border-[var(--border-strong)]'
@@ -267,7 +335,7 @@ export default function PriceEstimator() {
               return (
                 <label
                   key={tl.id}
-                  class={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 ${
+                  class={`estimator-option flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 ${
                     checked
                       ? 'border-[var(--primary-ring)] bg-[var(--primary-soft)] ring-1 ring-[var(--primary-ring)]'
                       : 'border-[var(--border)] bg-[var(--surface-alt)] hover:border-[var(--border-strong)]'
@@ -339,15 +407,19 @@ export default function PriceEstimator() {
           </div>
         )}
 
-        <div class="mt-6" aria-live="polite" aria-atomic="true">
+        <div class="mt-6">
           <p class="text-xs font-medium uppercase tracking-wider text-[var(--contrast-muted)]">
             Rango orientativo ({estimate.currency})
           </p>
+          <span class="sr-only" aria-live="polite" aria-atomic="true">
+            Rango orientativo: {estimate.formattedRange}
+          </span>
           <p
             data-testid="estimator-range"
+            aria-hidden="true"
             class="mt-2 font-display text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl"
           >
-            {estimate.formattedRange}
+            {displayedRange}
           </p>
           {arsAvailable && currency === 'ARS' && pricingConfig.exchangeRate.referenceDate && (
             <p class="mt-1.5 text-xs text-[var(--contrast-muted)]">

@@ -35,7 +35,9 @@ function formatPriceArs(price: number): string {
     projectType="catalog"
   />
 
-  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
+  <div data-scroll-sentinel aria-hidden="true" class="pointer-events-none block h-px -mb-px w-full" />
+
+  <header data-sticky-header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
     <div class="gastro-container flex min-h-[72px] items-center justify-between gap-4">
       <a href="#contenido-gastronomia" class="inline-flex items-center gap-2.5 text-[var(--ink)] no-underline">
         <span
@@ -45,7 +47,10 @@ function formatPriceArs(price: number): string {
           B
         </span>
         <span>
-          <strong class="block font-display text-lg font-bold leading-tight text-[var(--ink)]">
+          <strong
+            transition:name="demo-brand-gastronomia"
+            class="block font-display text-lg font-bold leading-tight text-[var(--ink)]"
+          >
             {gastroContent.brandName}
           </strong>
           <span class="block text-xs text-[var(--muted)]">{gastroContent.tagline}</span>
@@ -144,7 +149,10 @@ function formatPriceArs(price: number): string {
           </div>
 
           <div class="lg:col-span-6">
-            <figure class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--warm)]">
+            <figure
+              transition:name="demo-media-gastronomia"
+              class="m-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--warm)]"
+            >
               <Picture
                 src={heroRoasteryImg}
                 formats={['avif', 'webp']}
@@ -190,8 +198,12 @@ function formatPriceArs(price: number): string {
             </p>
 
             <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {gastroContent.story.pillars.map((p) => (
-                <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+              {gastroContent.story.pillars.map((p, index) => (
+                <div
+                  data-reveal
+                  style={`--reveal-delay: ${index * 65}ms;`}
+                  class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4"
+                >
                   <h3 class="font-display text-base font-bold text-[var(--ink)]">{p.title}</h3>
                   <p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{p.detail}</p>
                 </div>
@@ -273,6 +285,7 @@ function formatPriceArs(price: number): string {
               <article
                 class="menu-item flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
                 data-category={item.category}
+                data-item-id={item.id}
               >
                 <div class={photo ? 'grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-start' : ''}>
                   {photo && (
@@ -538,7 +551,6 @@ function formatPriceArs(price: number): string {
   </footer>
 
   <script>
-    import { initThemeToggle } from '@/scripts/theme';
     import {
       sanitizeText,
       validateFutureOrTodayDate,
@@ -546,184 +558,260 @@ function formatPriceArs(price: number): string {
       validatePersonName,
     } from '@/lib/validation';
     import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
-    import {
-      bindCopyMessageButtons,
-      copyMessageToClipboard,
-    } from '@/scripts/whatsapp-fallback';
+    import { copyMessageToClipboard } from '@/scripts/whatsapp-fallback';
 
-    initThemeToggle();
-    bindCopyMessageButtons();
-
-    const menuBtn = document.getElementById('gastro-menu-toggle');
-    const mobileNav = document.getElementById('gastro-mobile-nav');
-    if (menuBtn && mobileNav) {
-      const close = () => {
-        mobileNav.setAttribute('hidden', '');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      };
-      menuBtn.addEventListener('click', () => {
-        const open = !mobileNav.hasAttribute('hidden');
-        if (open) close();
-        else {
-          mobileNav.removeAttribute('hidden');
-          menuBtn.setAttribute('aria-expanded', 'true');
-        }
-      });
-      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
-          close();
-          menuBtn.focus();
-        }
-      });
+    interface ViewTransitionLike {
+      finished: Promise<void>;
     }
+    type DocumentWithVT = Document & {
+      startViewTransition?: (cb: () => void) => ViewTransitionLike;
+    };
 
-    // Native TypeScript Category Filters (theme-aware via CSS [aria-pressed="true"])
-    const filterButtons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]')
-    );
-    const menuCards = Array.from(document.querySelectorAll<HTMLElement>('.menu-item'));
-    const statusEl = document.getElementById('gastro-filter-status');
+    let gastroKeydownBound = false;
 
-    filterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = btn.getAttribute('data-filter-cat') ?? 'all';
-        let visibleCount = 0;
-
-        menuCards.forEach((card) => {
-          const cat = card.getAttribute('data-category');
-          const match = chosen === 'all' || cat === chosen;
-          if (match) {
-            card.removeAttribute('hidden');
-            visibleCount++;
-          } else {
-            card.setAttribute('hidden', '');
+    function initGastronomiaPage() {
+      const menuBtn = document.getElementById('gastro-menu-toggle');
+      const mobileNav = document.getElementById('gastro-mobile-nav');
+      if (menuBtn && mobileNav && menuBtn.dataset.menuBound !== 'true') {
+        menuBtn.dataset.menuBound = 'true';
+        const close = () => {
+          mobileNav.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        };
+        menuBtn.addEventListener('click', () => {
+          const open = !mobileNav.hasAttribute('hidden');
+          if (open) close();
+          else {
+            mobileNav.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
           }
         });
+        mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      }
 
-        filterButtons.forEach((b) => {
-          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      if (!gastroKeydownBound) {
+        gastroKeydownBound = true;
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const nav = document.getElementById('gastro-mobile-nav');
+          const btn = document.getElementById('gastro-menu-toggle');
+          if (nav && btn && !nav.hasAttribute('hidden')) {
+            nav.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+          }
         });
-
-        if (statusEl) {
-          const cleanLabel = (btn.textContent ?? '').replace(/\s*\(\d+\)\s*$/, '').trim();
-          statusEl.textContent =
-            chosen === 'all'
-              ? `Mostrando ${visibleCount} productos (todas las categorías)`
-              : `Mostrando ${visibleCount} productos en ${cleanLabel}`;
-        }
-      });
-    });
-
-    const dateInput = document.getElementById('gastro-fecha') as HTMLInputElement | null;
-    if (dateInput) {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const todayIso = `${yyyy}-${mm}-${dd}`;
-      dateInput.min = todayIso;
-      if (!dateInput.value) {
-        dateInput.value = todayIso;
-      }
-    }
-
-    const form = document.getElementById('gastro-reserve-form') as HTMLFormElement | null;
-    const nameInput = document.getElementById('gastro-nombre') as HTMLInputElement | null;
-    const nameErr = document.getElementById('gastro-nombre-error');
-    const dateErr = document.getElementById('gastro-fecha-error');
-    const resultBox = document.getElementById('gastro-reserve-result');
-    const summaryEl = document.getElementById('gastro-reserve-summary');
-    const actionsEl = document.getElementById('gastro-reserve-actions');
-    const copyFb = document.getElementById('gastro-reserve-copy-fb');
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!dateInput || !nameInput || !nameErr || !dateErr || !resultBox || !summaryEl || !actionsEl)
-        return;
-
-      let firstInvalid: HTMLElement | null = null;
-
-      const dateCheck = validateFutureOrTodayDate(dateInput.value);
-      if (!dateCheck.valid) {
-        dateErr.textContent = dateCheck.error ?? 'Elegí una fecha válida.';
-        dateErr.classList.remove('hidden');
-        dateInput.setAttribute('aria-invalid', 'true');
-        firstInvalid = firstInvalid ?? dateInput;
-      } else {
-        dateErr.classList.add('hidden');
-        dateInput.removeAttribute('aria-invalid');
       }
 
-      const cleanName = sanitizeText(nameInput.value, 80);
-      const nameCheck = validatePersonName(cleanName);
-      if (!nameCheck.valid) {
-        nameErr.textContent = nameCheck.error ?? 'Ingresá tu nombre.';
-        nameErr.classList.remove('hidden');
-        nameInput.setAttribute('aria-invalid', 'true');
-        firstInvalid = firstInvalid ?? nameInput;
-      } else {
-        nameErr.classList.add('hidden');
-        nameInput.removeAttribute('aria-invalid');
-      }
-
-      const personasNum = Number(
-        (document.getElementById('gastro-personas') as HTMLSelectElement)?.value ?? '2'
+      // Native TypeScript Category Filters with View Transitions API + CSS fallback
+      const filterButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]')
       );
-      const partyCheck = validatePartySize(personasNum);
+      const menuCards = Array.from(document.querySelectorAll<HTMLElement>('.menu-item'));
+      const statusEl = document.getElementById('gastro-filter-status');
+      let filterRunId = 0;
 
-      if (firstInvalid || !partyCheck.valid) {
-        firstInvalid?.focus();
-        return;
-      }
+      filterButtons.forEach((btn) => {
+        if (btn.dataset.filterBound === 'true') return;
+        btn.dataset.filterBound = 'true';
 
-      const franja = (document.getElementById('gastro-franja') as HTMLSelectElement)?.value ?? '';
+        btn.addEventListener('click', () => {
+          if (btn.getAttribute('aria-pressed') === 'true') return;
 
-      summaryEl.textContent = `Reserva de ejemplo a nombre de ${cleanName} · ${personasNum} personas · Fecha: ${dateInput.value} · Franja: ${franja}.`;
+          const chosen = btn.getAttribute('data-filter-cat') ?? 'all';
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const doc = document as DocumentWithVT;
 
-      const message = buildDemoInquiryMessage({
-        demoName: 'Tostadero Bruma',
-        sector: 'gastronomía y comercio',
-        detailLines: [
-          'Reserva simulada desde la demo:',
-          `- Nombre de prueba: ${cleanName}`,
-          `- Comensales: ${personasNum}`,
-          `- Fecha elegida: ${dateInput.value}`,
-          `- Franja horaria: ${franja}`,
-        ],
-      });
+          const applyFilter = (withFallbackAnim: boolean) => {
+            let visibleCount = 0;
 
-      const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
-      actionsEl.innerHTML = '';
-      if (copyFb) copyFb.textContent = '';
+            menuCards.forEach((card) => {
+              const cat = card.getAttribute('data-category');
+              const match = chosen === 'all' || cat === chosen;
+              if (match) {
+                card.removeAttribute('hidden');
+                visibleCount++;
+                if (withFallbackAnim) {
+                  card.classList.remove('menu-item-enter');
+                  void card.offsetWidth;
+                  card.classList.add('menu-item-enter');
+                } else {
+                  card.classList.remove('menu-item-enter');
+                }
+              } else {
+                card.setAttribute('hidden', '');
+                card.classList.remove('menu-item-enter');
+              }
+            });
 
-      if (wa.configured && wa.url) {
-        const a = document.createElement('a');
-        a.href = wa.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className =
-          'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] no-underline hover:opacity-90';
-        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
-        actionsEl.appendChild(a);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className =
-          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] hover:opacity-90';
-        btn.textContent = 'Copiar mensaje de reserva demo para Bycode Studio';
-        btn.addEventListener('click', async () => {
-          const ok = await copyMessageToClipboard(wa.message);
-          if (copyFb) {
-            copyFb.textContent = ok
-              ? 'Mensaje copiado. Cuando se configure el WhatsApp definitivo en src/config/site.ts, abrirá el chat con Bycode Studio.'
-              : 'No se pudo copiar automáticamente.';
+            filterButtons.forEach((b) => {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+
+            if (statusEl) {
+              const cleanLabel = (btn.textContent ?? '').replace(/\s*\(\d+\)\s*$/, '').trim();
+              statusEl.textContent =
+                chosen === 'all'
+                  ? `Mostrando ${visibleCount} productos (todas las categorías)`
+                  : `Mostrando ${visibleCount} productos en ${cleanLabel}`;
+            }
+          };
+
+          if (typeof doc.startViewTransition === 'function' && !reducedMotion) {
+            const runId = ++filterRunId;
+            document.documentElement.dataset.filterTransition = 'true';
+            menuCards.forEach((card, index) => {
+              const itemId = card.dataset.itemId ?? String(index);
+              card.style.viewTransitionName = `gastro-item-${itemId}`;
+            });
+
+            try {
+              const vt = doc.startViewTransition(() => {
+                applyFilter(false);
+              });
+              vt.finished
+                .catch(() => {
+                  // Ignore skipped transitions on rapid clicks
+                })
+                .finally(() => {
+                  if (runId === filterRunId) {
+                    delete document.documentElement.dataset.filterTransition;
+                    menuCards.forEach((card) => {
+                      card.style.viewTransitionName = '';
+                    });
+                  }
+                });
+            } catch {
+              delete document.documentElement.dataset.filterTransition;
+              menuCards.forEach((card) => {
+                card.style.viewTransitionName = '';
+              });
+              applyFilter(!reducedMotion);
+            }
+          } else {
+            applyFilter(!reducedMotion);
           }
         });
-        actionsEl.appendChild(btn);
+      });
+
+      const dateInput = document.getElementById('gastro-fecha') as HTMLInputElement | null;
+      if (dateInput) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const todayIso = `${yyyy}-${mm}-${dd}`;
+        dateInput.min = todayIso;
+        if (!dateInput.value) {
+          dateInput.value = todayIso;
+        }
       }
 
-      resultBox.removeAttribute('hidden');
-    });
+      const form = document.getElementById('gastro-reserve-form') as HTMLFormElement | null;
+      const nameInput = document.getElementById('gastro-nombre') as HTMLInputElement | null;
+      const nameErr = document.getElementById('gastro-nombre-error');
+      const dateErr = document.getElementById('gastro-fecha-error');
+      const resultBox = document.getElementById('gastro-reserve-result');
+      const summaryEl = document.getElementById('gastro-reserve-summary');
+      const actionsEl = document.getElementById('gastro-reserve-actions');
+      const copyFb = document.getElementById('gastro-reserve-copy-fb');
+
+      if (form && form.dataset.formBound !== 'true') {
+        form.dataset.formBound = 'true';
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!dateInput || !nameInput || !nameErr || !dateErr || !resultBox || !summaryEl || !actionsEl)
+            return;
+
+          let firstInvalid: HTMLElement | null = null;
+
+          const dateCheck = validateFutureOrTodayDate(dateInput.value);
+          if (!dateCheck.valid) {
+            dateErr.textContent = dateCheck.error ?? 'Elegí una fecha válida.';
+            dateErr.classList.remove('hidden');
+            dateInput.setAttribute('aria-invalid', 'true');
+            firstInvalid = firstInvalid ?? dateInput;
+          } else {
+            dateErr.classList.add('hidden');
+            dateInput.removeAttribute('aria-invalid');
+          }
+
+          const cleanName = sanitizeText(nameInput.value, 80);
+          const nameCheck = validatePersonName(cleanName);
+          if (!nameCheck.valid) {
+            nameErr.textContent = nameCheck.error ?? 'Ingresá tu nombre.';
+            nameErr.classList.remove('hidden');
+            nameInput.setAttribute('aria-invalid', 'true');
+            firstInvalid = firstInvalid ?? nameInput;
+          } else {
+            nameErr.classList.add('hidden');
+            nameInput.removeAttribute('aria-invalid');
+          }
+
+          const personasNum = Number(
+            (document.getElementById('gastro-personas') as HTMLSelectElement)?.value ?? '2'
+          );
+          const partyCheck = validatePartySize(personasNum);
+
+          if (firstInvalid || !partyCheck.valid) {
+            firstInvalid?.focus();
+            return;
+          }
+
+          const franja = (document.getElementById('gastro-franja') as HTMLSelectElement)?.value ?? '';
+
+          summaryEl.textContent = `Reserva de ejemplo a nombre de ${cleanName} · ${personasNum} personas · Fecha: ${dateInput.value} · Franja: ${franja}.`;
+
+          const message = buildDemoInquiryMessage({
+            demoName: 'Tostadero Bruma',
+            sector: 'gastronomía y comercio',
+            detailLines: [
+              'Reserva simulada desde la demo:',
+              `- Nombre de prueba: ${cleanName}`,
+              `- Comensales: ${personasNum}`,
+              `- Fecha elegida: ${dateInput.value}`,
+              `- Franja horaria: ${franja}`,
+            ],
+          });
+
+          const wa = buildWhatsAppLink(message, form.dataset.waNumber ?? '');
+          actionsEl.innerHTML = '';
+          if (copyFb) copyFb.textContent = '';
+
+          if (wa.configured && wa.url) {
+            const a = document.createElement('a');
+            a.href = wa.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className =
+              'motion-btn inline-flex min-h-[44px] items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] no-underline hover:opacity-90';
+            a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+            actionsEl.appendChild(a);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded-lg bg-[var(--secondary)] px-4 py-2 text-sm font-semibold text-[var(--secondary-ink)] hover:opacity-90';
+            btn.textContent = 'Copiar mensaje de reserva demo para Bycode Studio';
+            btn.addEventListener('click', async () => {
+              const ok = await copyMessageToClipboard(wa.message);
+              if (copyFb) {
+                copyFb.textContent = ok
+                  ? 'Mensaje copiado. Cuando se configure el WhatsApp definitivo en src/config/site.ts, abrirá el chat con Bycode Studio.'
+                  : 'No se pudo copiar automáticamente.';
+              }
+            });
+            actionsEl.appendChild(btn);
+          }
+
+          resultBox.removeAttribute('hidden');
+          resultBox.classList.remove('result-appear');
+          void resultBox.offsetWidth;
+          resultBox.classList.add('result-appear');
+        });
+      }
+    }
+
+    document.addEventListener('astro:page-load', initGastronomiaPage);
   </script>
 </GastronomiaLayout>

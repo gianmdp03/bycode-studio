@@ -1,0 +1,147 @@
+---
+export interface Props {
+  plate: 'dique' | 'serrano';
+  title: string;
+  typology: string;
+}
+
+const { plate, title, typology } = Astro.props;
+---
+
+{plate === 'dique' ? (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 800 600"
+    width="800"
+    height="600"
+    role="img"
+    aria-label={`Lámina técnica arquitectónica conceptual de ${title} (${typology})`}
+    data-svg-draw
+    class="project-media block aspect-[4/3] h-auto w-full"
+  >
+    <defs>
+      <pattern id="hatch-brick" width="16" height="8" patternUnits="userSpaceOnUse">
+        <path d="M0 0h16M0 4h16M8 0v4M0 4v4M16 4v4" stroke="#5A534A" stroke-width="0.6" opacity="0.45" />
+      </pattern>
+      <pattern id="hatch-wood" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#E27952" stroke-width="0.9" opacity="0.38" />
+      </pattern>
+    </defs>
+    <rect width="800" height="600" fill="#1A1816" />
+    <!-- Architectural coordinate grid -->
+    <g stroke="#2C2925" stroke-width="1">
+      <line x1="80" y1="50" x2="80" y2="530" />
+      <line x1="240" y1="50" x2="240" y2="530" />
+      <line x1="400" y1="50" x2="400" y2="530" />
+      <line x1="560" y1="50" x2="560" y2="530" />
+      <line x1="720" y1="50" x2="720" y2="530" />
+      <line x1="50" y1="140" x2="750" y2="140" />
+      <line x1="50" y1="300" x2="750" y2="300" />
+      <line x1="50" y1="460" x2="750" y2="460" />
+    </g>
+    <!-- Ground plane -->
+    <rect x="40" y="460" width="720" height="24" fill="#25221E" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 0ms;" x1="40" y1="460" x2="760" y2="460" stroke="#F4F1EA" stroke-width="2" />
+    <!-- Existing industrial brick warehouse shell -->
+    <rect x="90" y="210" width="24" height="250" fill="url(#hatch-brick)" stroke="none" />
+    <rect x="686" y="210" width="24" height="250" fill="url(#hatch-brick)" stroke="none" />
+    <polygon class="svg-draw-line" pathLength="1" style="--draw-delay: 60ms;" points="90,460 90,210 400,118 710,210 710,460" fill="none" stroke="#B9B3A8" stroke-width="2" />
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 100ms;" x="90" y="210" width="24" height="250" fill="none" stroke="#B9B3A8" stroke-width="1.4" />
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 100ms;" x="686" y="210" width="24" height="250" fill="none" stroke="#B9B3A8" stroke-width="1.4" />
+    <!-- Steel roof trusses -->
+    <g stroke="#8F887D" stroke-width="1.2" fill="none">
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 140ms;" x1="114" y1="210" x2="686" y2="210" />
+      <polyline class="svg-draw-line" pathLength="1" style="--draw-delay: 180ms;" points="114,210 185,188 185,210 256,166 256,210 328,144 328,210 400,122 400,210 472,144 472,210 544,166 544,210 615,188 615,210 686,210" />
+    </g>
+    <!-- Inserted acoustic oak studio volume -->
+    <rect x="160" y="290" width="230" height="170" fill="url(#hatch-wood)" stroke="none" />
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 220ms;" x="160" y="290" width="230" height="170" fill="none" stroke="#E27952" stroke-width="2" />
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 260ms;" x="176" y="310" width="198" height="150" fill="#1F1C19" stroke="#E27952" stroke-width="1.2" />
+    <!-- Tall industrial glazing & oak conference table -->
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 220ms;" x="430" y="240" width="210" height="220" fill="#23201C" stroke="#F4F1EA" stroke-width="1.2" />
+    <g stroke="#5A534A" stroke-width="1">
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 300ms;" x1="500" y1="240" x2="500" y2="460" />
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 320ms;" x1="570" y1="240" x2="570" y2="460" />
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 340ms;" x1="430" y1="312" x2="640" y2="312" />
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 360ms;" x1="430" y1="386" x2="640" y2="386" />
+    </g>
+    <!-- Suspended linear lighting + oak work table -->
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 320ms;" x1="455" y1="278" x2="615" y2="278" stroke="#E27952" stroke-width="2" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 340ms;" x1="485" y1="210" x2="485" y2="278" stroke="#6E675E" stroke-width="0.9" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 340ms;" x1="585" y1="210" x2="585" y2="278" stroke="#6E675E" stroke-width="0.9" />
+    <rect x="462" y="408" width="146" height="8" fill="#E27952" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 360ms;" x1="478" y1="416" x2="478" y2="460" stroke="#F4F1EA" stroke-width="2" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 360ms;" x1="592" y1="416" x2="592" y2="460" stroke="#F4F1EA" stroke-width="2" />
+    <!-- Architectural dimension callouts & elevation markers -->
+    <g stroke="#B9B3A8" stroke-width="0.9">
+      <line class="svg-draw-line" pathLength="1" style="--draw-delay: 380ms;" x1="90" y1="510" x2="710" y2="510" />
+      <line x1="90" y1="502" x2="90" y2="518" />
+      <line x1="400" y1="502" x2="400" y2="518" />
+      <line x1="710" y1="502" x2="710" y2="518" />
+    </g>
+    <g fill="#B9B3A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.2">
+      <text x="64" y="84">CORTE LONGITUDINAL A-A · RECONVERSIÓN NAVE INDUSTRIAL</text>
+      <text x="64" y="546">ESC. 1:100 · INTERVENCIÓN ACÚSTICA EN ROBLE Y ACERO</text>
+      <text x="652" y="546">+0.00 M</text>
+      <text x="652" y="132">+6.80 M</text>
+    </g>
+  </svg>
+) : (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 800 600"
+    width="800"
+    height="600"
+    role="img"
+    aria-label={`Lámina técnica arquitectónica conceptual de ${title} (${typology})`}
+    data-svg-draw
+    class="project-media block aspect-[4/3] h-auto w-full"
+  >
+    <defs>
+      <pattern id="hatch-stone" width="18" height="12" patternUnits="userSpaceOnUse">
+        <path d="M0 6h18M9 0v6M3 6v6M14 6v6" stroke="#B9B3A8" stroke-width="0.7" opacity="0.35" />
+      </pattern>
+    </defs>
+    <rect width="800" height="600" fill="#1A1816" />
+    <!-- Topographic contour lines of the Sierras slope -->
+    <g fill="none" stroke="#312D28" stroke-width="1.2">
+      <path class="svg-draw-line" pathLength="1" style="--draw-delay: 0ms;" d="M40 480 Q200 410 380 430 T760 350" />
+      <path class="svg-draw-line" pathLength="1" style="--draw-delay: 50ms;" d="M40 440 Q210 365 390 385 T760 300" />
+      <path class="svg-draw-line" pathLength="1" style="--draw-delay: 100ms;" d="M40 398 Q220 322 405 340 T760 252" />
+      <path class="svg-draw-line" pathLength="1" style="--draw-delay: 140ms;" d="M40 352 Q235 280 420 296 T760 205" />
+      <path class="svg-draw-line" pathLength="1" style="--draw-delay: 180ms;" d="M40 520 Q230 462 420 478 T760 410" />
+    </g>
+    <!-- Solar orientation arc (North-East winter sun) -->
+    <path d="M120 140 A 260 150 0 0 1 680 140" fill="none" stroke="#E27952" stroke-width="1" stroke-dasharray="5 6" opacity="0.75" />
+    <circle class="svg-draw-line" pathLength="1" style="--draw-delay: 260ms;" cx="592" cy="112" r="9" fill="none" stroke="#E27952" stroke-width="1.6" />
+    <circle cx="592" cy="112" r="3" fill="#E27952" />
+    <line x1="585" y1="120" x2="495" y2="270" stroke="#E27952" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.65" />
+    <!-- Terrain section profile -->
+    <path class="svg-draw-line" pathLength="1" style="--draw-delay: 100ms;" d="M40 445 L180 415 L310 382 L475 382 L610 335 L760 315 L760 475 L40 475 Z" fill="#23201C" stroke="#7A7369" stroke-width="1.4" />
+    <!-- Dry-stone plinth anchoring into rocky slope -->
+    <polygon points="210,408 210,368 575,368 575,346 475,382 310,382" fill="url(#hatch-stone)" stroke="none" />
+    <polygon class="svg-draw-line" pathLength="1" style="--draw-delay: 180ms;" points="210,408 210,368 575,368 575,346 475,382 310,382" fill="none" stroke="#F4F1EA" stroke-width="1.6" />
+    <!-- Compact charred-timber refuge volume -->
+    <polygon class="svg-draw-line" pathLength="1" style="--draw-delay: 220ms;" points="232,368 232,248 548,224 548,368" fill="#171513" stroke="#F4F1EA" stroke-width="2" />
+    <!-- Ventilated roof eave & shadow -->
+    <polygon points="212,250 568,222 568,233 212,260" fill="#E27952" />
+    <!-- Hearth chimney flue -->
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 280ms;" x="364" y="168" width="22" height="72" fill="#26231F" stroke="#F4F1EA" stroke-width="1.5" />
+    <!-- Framed panoramic openings -->
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 300ms;" x="262" y="274" width="84" height="74" fill="#25211D" stroke="#B9B3A8" stroke-width="1.4" />
+    <rect class="svg-draw-line" pathLength="1" style="--draw-delay: 340ms;" x="412" y="264" width="110" height="86" fill="#25211D" stroke="#E27952" stroke-width="1.5" />
+    <line class="svg-draw-line" pathLength="1" style="--draw-delay: 380ms;" x1="467" y1="264" x2="467" y2="350" stroke="#B9B3A8" stroke-width="1" />
+    <!-- Compass / North indicator -->
+    <g transform="translate(690, 102)" stroke="#B9B3A8" stroke-width="1.2" fill="none">
+      <circle class="svg-draw-line" pathLength="1" style="--draw-delay: 320ms;" cx="0" cy="0" r="18" />
+      <path d="M0 -14 L5 4 L0 0 L-5 4 Z" fill="#E27952" stroke="none" />
+      <text x="-4" y="-23" fill="#B9B3A8" font-family="ui-monospace, monospace" font-size="10" stroke="none">N</text>
+    </g>
+    <!-- Technical caption -->
+    <g fill="#B9B3A8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.2">
+      <text x="64" y="84">SECCIÓN BIOCLIMÁTICA · IMPLANTACIÓN EN LADERA SERRANA</text>
+      <text x="64" y="546">ESC. 1:75 · MURO DE PIEDRA SECA Y CUBIERTA VENTILADA</text>
+      <text x="648" y="546">145 M² REF.</text>
+    </g>
+  </svg>
+)}

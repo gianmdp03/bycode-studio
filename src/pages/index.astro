@@ -71,15 +71,18 @@ const structuredData = [
       <div class="studio-container">
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           <div class="lg:col-span-7">
-            <h1 class="font-display text-4xl font-bold text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
+            <h1 class="hero-enter-lcp font-display text-4xl font-bold text-[var(--ink)] sm:text-5xl lg:text-[3.5rem]">
               {studioContent.hero.headline}
             </h1>
 
-            <p class="mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
+            <p
+              class="hero-enter mt-6 max-w-[62ch] text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg"
+              style="--hero-delay: 60ms;"
+            >
               {studioContent.hero.subheadline}
             </p>
 
-            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <div class="hero-enter mt-8 flex flex-wrap items-center gap-3.5" style="--hero-delay: 120ms;">
               <a
                 href="#presupuestador"
                 class="motion-btn inline-flex min-h-[48px] items-center justify-center rounded-lg bg-[var(--primary-btn)] px-6 py-3 text-sm font-semibold text-[var(--primary-btn-ink)] no-underline hover:bg-[var(--primary-btn-hover)] sm:text-base"
@@ -95,12 +98,15 @@ const structuredData = [
               </a>
             </div>
 
-            <p class="mt-7 border-t border-[var(--border)] pt-4 text-sm text-[var(--ink-muted)]">
+            <p
+              class="hero-enter mt-7 border-t border-[var(--border)] pt-4 text-sm text-[var(--ink-muted)]"
+              style="--hero-delay: 120ms;"
+            >
               {studioContent.hero.trustNote}
             </p>
           </div>
 
-          <div class="lg:col-span-5">
+          <div class="hero-enter lg:col-span-5" style="--hero-delay: 180ms;">
             <div class="rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 sm:p-7">
               <div class="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
                 <span class="font-display text-base font-bold text-[var(--ink)]">
@@ -316,6 +322,7 @@ const structuredData = [
           {saasProducts.map((product, index) => (
             <article
               data-reveal
+              style={`--reveal-delay: ${index * 70}ms;`}
               class="flex flex-col rounded-xl border border-[var(--contrast-border)] bg-[var(--contrast-surface)] p-6 sm:p-8"
             >
               <div class="flex items-start justify-between gap-4">
@@ -355,8 +362,8 @@ const structuredData = [
         </div>
 
         <div class="mt-10 grid grid-cols-1 gap-6 border-t border-[var(--contrast-border)] pt-10 md:grid-cols-3">
-          {studioContent.authority.pillars.map((pillar) => (
-            <div>
+          {studioContent.authority.pillars.map((pillar, index) => (
+            <div data-reveal style={`--reveal-delay: ${index * 65}ms;`}>
               <h3 class="font-display text-lg font-bold text-white">{pillar.title}</h3>
               <p class="mt-2 text-sm leading-relaxed text-[var(--contrast-muted)]">{pillar.detail}</p>
             </div>
@@ -378,14 +385,16 @@ const structuredData = [
         </div>
 
         <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto_auto_auto_1fr_auto] lg:gap-x-8 lg:gap-y-0">
-          {demosMeta.map((demo) => (
+          {demosMeta.map((demo, index) => (
             <article
               data-reveal
-              class="motion-card flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] lg:row-span-7 lg:grid lg:grid-rows-subgrid"
+              style={`--reveal-delay: ${index * 70}ms;`}
+              class="demo-card motion-card flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] lg:row-span-7 lg:grid lg:grid-rows-subgrid"
             >
               <a
                 href={demo.href}
                 aria-label={`Abrir demo interactiva de ${demo.brandName} (${demo.sector})`}
+                transition:name={`demo-media-${demo.id}`}
                 class="block overflow-hidden border-b border-[var(--border)] bg-[var(--surface-band)]"
               >
                 <Picture
@@ -396,7 +405,7 @@ const structuredData = [
                   alt={`Vista previa real de la demo interactiva ${demo.brandName} del sector ${demo.sector}`}
                   loading="lazy"
                   decoding="async"
-                  class="aspect-[16/10] w-full object-cover object-top"
+                  class="demo-preview-img aspect-[16/10] w-full object-cover object-top"
                 />
               </a>
 
@@ -407,7 +416,10 @@ const structuredData = [
                 </span>
               </div>
 
-              <h3 class="mt-3 px-6 font-display text-2xl font-bold text-[var(--ink)]">
+              <h3
+                transition:name={`demo-brand-${demo.id}`}
+                class="mt-3 px-6 font-display text-2xl font-bold text-[var(--ink)]"
+              >
                 {demo.brandName}
               </h3>
               <p class="mt-2 px-6 text-sm font-medium text-[var(--ink)]">{demo.tagline}</p>
@@ -425,9 +437,10 @@ const structuredData = [
               <div class="mt-auto flex items-center justify-between gap-3 px-6 pb-6 pt-6">
                 <a
                   href={demo.href}
-                  class="motion-btn inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-[var(--btn-ink-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--btn-ink-text)] no-underline"
+                  class="demo-cta motion-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--btn-ink-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--btn-ink-text)] no-underline"
                 >
-                  Explorar demo →
+                  <span>Explorar demo</span>
+                  <span aria-hidden="true" class="demo-arrow inline-block">→</span>
                 </a>
               </div>
             </article>
@@ -486,9 +499,10 @@ const structuredData = [
         </div>
 
         <ol class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {studioContent.process.stages.map((item) => (
+          {studioContent.process.stages.map((item, index) => (
             <li
               data-reveal
+              style={`--reveal-delay: ${index * 60}ms;`}
               class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6"
             >
               <div>
@@ -530,9 +544,13 @@ const structuredData = [
                     +
                   </span>
                 </summary>
-                <p class="mt-3 max-w-[66ch] pr-10 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
-                  {item.answer}
-                </p>
+                <div class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p class="mt-3 max-w-[66ch] pr-10 text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
               </details>
             ))}
           </div>

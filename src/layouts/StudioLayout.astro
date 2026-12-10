@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import SeoHead from '@/components/common/SeoHead.astro';
 import ThemeInitScript from '@/components/common/ThemeInitScript.astro';
 import { siteConfig } from '@/config/site';
@@ -22,7 +23,7 @@ const {
 ---
 
 <!doctype html>
-<html lang={siteConfig.htmlLang}>
+<html lang={siteConfig.htmlLang} data-default-theme="light">
   <head>
     <SeoHead
       title={title}
@@ -38,6 +39,7 @@ const {
       ]}
       jsonLd={jsonLd}
     />
+    <ClientRouter />
     <ThemeInitScript defaultTheme="light" />
   </head>
   <body>
@@ -51,64 +53,77 @@ const {
     <slot />
 
     <script>
-      import { initScrollReveals } from '@/scripts/reveal';
-      import { initThemeToggle } from '@/scripts/theme';
-      import { bindCopyMessageButtons } from '@/scripts/whatsapp-fallback';
+      import { initCommonPageLifecycle } from '@/scripts/common-page';
 
-      initThemeToggle();
-      initScrollReveals();
-      bindCopyMessageButtons();
+      initCommonPageLifecycle();
 
-      const menuBtn = document.getElementById('studio-menu-toggle');
-      const mobileNav = document.getElementById('studio-mobile-nav');
-      if (menuBtn && mobileNav) {
-        const closeMenu = () => {
-          mobileNav.setAttribute('hidden', '');
-          menuBtn.setAttribute('aria-expanded', 'false');
-        };
-        menuBtn.addEventListener('click', () => {
-          const isOpen = !mobileNav.hasAttribute('hidden');
-          if (isOpen) closeMenu();
-          else {
-            mobileNav.removeAttribute('hidden');
-            menuBtn.setAttribute('aria-expanded', 'true');
-          }
-        });
-        mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
-            closeMenu();
-            menuBtn.focus();
-          }
+      let studioKeydownBound = false;
+
+      function initStudioInteractions() {
+        const menuBtn = document.getElementById('studio-menu-toggle');
+        const mobileNav = document.getElementById('studio-mobile-nav');
+        if (menuBtn && mobileNav && menuBtn.dataset.menuBound !== 'true') {
+          menuBtn.dataset.menuBound = 'true';
+          const closeMenu = () => {
+            mobileNav.setAttribute('hidden', '');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          };
+          menuBtn.addEventListener('click', () => {
+            const isOpen = !mobileNav.hasAttribute('hidden');
+            if (isOpen) closeMenu();
+            else {
+              mobileNav.removeAttribute('hidden');
+              menuBtn.setAttribute('aria-expanded', 'true');
+            }
+          });
+          mobileNav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+        }
+
+        if (!studioKeydownBound) {
+          studioKeydownBound = true;
+          document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const nav = document.getElementById('studio-mobile-nav');
+            const btn = document.getElementById('studio-menu-toggle');
+            if (nav && btn && !nav.hasAttribute('hidden')) {
+              nav.setAttribute('hidden', '');
+              btn.setAttribute('aria-expanded', 'false');
+              btn.focus();
+            }
+          });
+        }
+
+        document.querySelectorAll<HTMLElement>('[data-preselect-project]').forEach((trigger) => {
+          if (trigger.dataset.preselectBound === 'true') return;
+          trigger.dataset.preselectBound = 'true';
+          trigger.addEventListener('click', (event) => {
+            const projectType = trigger.getAttribute('data-preselect-project');
+            if (!projectType) return;
+            (window as unknown as { __BYCODE_PRESELECT__?: string }).__BYCODE_PRESELECT__ = projectType;
+            try {
+              const url = new URL(window.location.href);
+              url.searchParams.set('proyecto', projectType);
+              url.hash = 'presupuestador';
+              window.history.replaceState({}, '', url.toString());
+            } catch {
+              // ignore URL errors
+            }
+            window.dispatchEvent(
+              new CustomEvent('bycode:select-project', { detail: { projectType } })
+            );
+            const target = document.getElementById('presupuestador');
+            if (target) {
+              event.preventDefault();
+              target.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'start',
+              });
+            }
+          });
         });
       }
 
-      document.querySelectorAll<HTMLElement>('[data-preselect-project]').forEach((trigger) => {
-        trigger.addEventListener('click', (event) => {
-          const projectType = trigger.getAttribute('data-preselect-project');
-          if (!projectType) return;
-          (window as unknown as { __BYCODE_PRESELECT__?: string }).__BYCODE_PRESELECT__ = projectType;
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('proyecto', projectType);
-            url.hash = 'presupuestador';
-            window.history.replaceState({}, '', url.toString());
-          } catch {
-            // ignore URL errors
-          }
-          window.dispatchEvent(
-            new CustomEvent('bycode:select-project', { detail: { projectType } })
-          );
-          const target = document.getElementById('presupuestador');
-          if (target) {
-            event.preventDefault();
-            target.scrollIntoView({
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-              block: 'start',
-            });
-          }
-        });
-      });
+      document.addEventListener('astro:page-load', initStudioInteractions);
     </script>
   </body>
 </html>

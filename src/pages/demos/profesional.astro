@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import ProfesionalLayout from '@/layouts/ProfesionalLayout.astro';
 import DemoBanner from '@/components/common/DemoBanner.astro';
 import ThemeToggle from '@/components/common/ThemeToggle.astro';
+import ArchPlateSvg from '@/components/profesional/ArchPlateSvg.astro';
 import { profesionalContent } from '@/content/es/profesional';
 import { siteConfig } from '@/config/site';
 
@@ -13,11 +14,6 @@ import calizaImg from '@/assets/profesional/project-caliza.jpg';
 const rasterProjectImages = {
   barranca: barrancaImg,
   caliza: calizaImg,
-} as const;
-
-const vectorProjectPlates = {
-  dique: '/arch/project-dique.svg',
-  serrano: '/arch/project-serrano.svg',
 } as const;
 ---
 
@@ -31,7 +27,10 @@ const vectorProjectPlates = {
   <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg-header)]">
     <div class="pro-container flex min-h-[72px] items-center justify-between gap-4">
       <a href="#contenido-profesional" class="inline-flex items-baseline gap-2.5 text-[var(--ink)] no-underline">
-        <span class="font-display text-2xl tracking-tight text-[var(--ink)]">
+        <span
+          transition:name="demo-brand-profesional"
+          class="font-display text-2xl tracking-tight text-[var(--ink)]"
+        >
           {profesionalContent.brandName}
         </span>
         <span class="hidden text-xs text-[var(--muted)] sm:inline">{profesionalContent.subtitle}</span>
@@ -125,7 +124,10 @@ const vectorProjectPlates = {
           </div>
         </div>
 
-        <figure class="mt-10 overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]">
+        <figure
+          transition:name="demo-media-profesional"
+          class="mt-10 overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]"
+        >
           <Picture
             src={heroArchImg}
             formats={['avif', 'webp']}
@@ -156,8 +158,8 @@ const vectorProjectPlates = {
             </p>
 
             <div class="mt-9 divide-y divide-[var(--band-border)] border-y border-[var(--band-border)]">
-              {profesionalContent.philosophy.principles.map((p) => (
-                <div class="py-5">
+              {profesionalContent.philosophy.principles.map((p, index) => (
+                <div data-reveal style={`--reveal-delay: ${index * 65}ms;`} class="py-5">
                   <h3 class="text-base font-semibold text-[var(--ink)]">{p.title}</h3>
                   <p class="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{p.detail}</p>
                 </div>
@@ -181,8 +183,12 @@ const vectorProjectPlates = {
         </div>
 
         <div class="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2">
-          {profesionalContent.projectsSection.projects.map((project) => (
-            <article class="group flex flex-col border-t border-[var(--border)] pt-6">
+          {profesionalContent.projectsSection.projects.map((project, index) => (
+            <article
+              data-reveal
+              style={`--reveal-delay: ${(index % 2) * 70}ms;`}
+              class="group flex flex-col border-t border-[var(--border)] pt-6"
+            >
               <div class="overflow-hidden rounded border border-[var(--border)] bg-[var(--surface)]">
                 {project.imageKey === 'barranca' || project.imageKey === 'caliza' ? (
                   <Picture
@@ -196,14 +202,10 @@ const vectorProjectPlates = {
                     class="project-media aspect-[4/3] w-full object-cover"
                   />
                 ) : (
-                  <img
-                    src={vectorProjectPlates[project.imageKey]}
-                    width="800"
-                    height="600"
-                    alt={`Lámina técnica arquitectónica conceptual de ${project.title} (${project.typology})`}
-                    loading="lazy"
-                    decoding="async"
-                    class="project-media aspect-[4/3] w-full object-cover"
+                  <ArchPlateSvg
+                    plate={project.imageKey}
+                    title={project.title}
+                    typology={project.typology}
                   />
                 )}
               </div>
@@ -258,10 +260,23 @@ const vectorProjectPlates = {
                     <button
                       type="button"
                       data-close-dialog
-                      aria-label={`Cerrar ficha de ${project.title}`}
-                      class="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-lg text-[var(--ink)] hover:border-[var(--accent)]"
+                      aria-label="Cerrar ficha técnica"
+                      class="motion-btn inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded border border-[var(--border-input)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                     >
-                      ✕
+                      <svg
+                        aria-hidden="true"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                      </svg>
                     </button>
                   </div>
 
@@ -333,8 +348,12 @@ const vectorProjectPlates = {
         </div>
 
         <div class="mt-12 divide-y divide-[var(--band-border)] border-y border-[var(--band-border)]">
-          {profesionalContent.services.map((srv) => (
-            <div class="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:items-center md:gap-8">
+          {profesionalContent.services.map((srv, index) => (
+            <div
+              data-reveal
+              style={`--reveal-delay: ${index * 60}ms;`}
+              class="grid grid-cols-1 gap-4 py-7 md:grid-cols-12 md:items-center md:gap-8"
+            >
               <div class="md:col-span-5">
                 <h3 class="text-xl font-semibold text-[var(--ink)]">{srv.title}</h3>
                 <p class="mt-1 text-xs font-medium text-[var(--accent)]">{srv.scope}</p>
@@ -506,171 +525,196 @@ const vectorProjectPlates = {
   </footer>
 
   <script>
-    import { initThemeToggle } from '@/scripts/theme';
     import { sanitizeText, validatePersonName } from '@/lib/validation';
     import { buildDemoInquiryMessage, buildWhatsAppLink } from '@/lib/whatsapp';
     import { copyMessageToClipboard } from '@/scripts/whatsapp-fallback';
 
-    initThemeToggle();
+    let proKeydownBound = false;
 
-    const menuBtn = document.getElementById('pro-menu-toggle');
-    const mobileNav = document.getElementById('pro-mobile-nav');
-    if (menuBtn && mobileNav) {
-      const close = () => {
-        mobileNav.setAttribute('hidden', '');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      };
-      menuBtn.addEventListener('click', () => {
-        const open = !mobileNav.hasAttribute('hidden');
-        if (open) close();
-        else {
-          mobileNav.removeAttribute('hidden');
-          menuBtn.setAttribute('aria-expanded', 'true');
-        }
+    function initProfesionalPage() {
+      const menuBtn = document.getElementById('pro-menu-toggle');
+      const mobileNav = document.getElementById('pro-mobile-nav');
+      if (menuBtn && mobileNav && menuBtn.dataset.menuBound !== 'true') {
+        menuBtn.dataset.menuBound = 'true';
+        const close = () => {
+          mobileNav.setAttribute('hidden', '');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        };
+        menuBtn.addEventListener('click', () => {
+          const open = !mobileNav.hasAttribute('hidden');
+          if (open) close();
+          else {
+            mobileNav.removeAttribute('hidden');
+            menuBtn.setAttribute('aria-expanded', 'true');
+          }
+        });
+        mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+      }
+
+      if (!proKeydownBound) {
+        proKeydownBound = true;
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const nav = document.getElementById('pro-mobile-nav');
+          const btn = document.getElementById('pro-menu-toggle');
+          if (nav && btn && !nav.hasAttribute('hidden')) {
+            nav.setAttribute('hidden', '');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+          }
+        });
+      }
+
+      let lastTrigger: HTMLElement | null = null;
+
+      document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((btn) => {
+        if (btn.dataset.dialogBound === 'true') return;
+        btn.dataset.dialogBound = 'true';
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-open-dialog');
+          if (!id) return;
+          const dialog = document.getElementById(id) as HTMLDialogElement | null;
+          if (!dialog) return;
+          lastTrigger = btn;
+          dialog.showModal();
+        });
       });
-      mobileNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !mobileNav.hasAttribute('hidden')) {
-          close();
-          menuBtn.focus();
-        }
+
+      document.querySelectorAll<HTMLDialogElement>('dialog.pro-dialog').forEach((dialog) => {
+        if (dialog.dataset.dialogBound === 'true') return;
+        dialog.dataset.dialogBound = 'true';
+
+        dialog.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((closeBtn) => {
+          closeBtn.addEventListener('click', () => dialog.close());
+        });
+
+        dialog.addEventListener('click', (evt) => {
+          if (evt.target === dialog) {
+            dialog.close();
+          }
+        });
+
+        dialog.addEventListener('close', () => {
+          if (lastTrigger) {
+            lastTrigger.focus();
+            lastTrigger = null;
+          }
+        });
+
+        dialog.querySelectorAll<HTMLButtonElement>('[data-inquire-project]').forEach((inqBtn) => {
+          inqBtn.addEventListener('click', () => {
+            const projectTitle = inqBtn.getAttribute('data-inquire-project') ?? '';
+            const notesInput = document.getElementById('pro-notas') as HTMLTextAreaElement | null;
+            if (notesInput && projectTitle) {
+              notesInput.value = `Referencia de interés: proyecto similar a ${projectTitle}.`;
+            }
+            lastTrigger = null;
+            dialog.close();
+            const consultaSection = document.getElementById('consulta');
+            consultaSection?.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+            document.getElementById('pro-nombre')?.focus();
+          });
+        });
       });
+
+      const serviceSelect = document.getElementById('pro-servicio') as HTMLSelectElement | null;
+      document.querySelectorAll<HTMLElement>('[data-select-pro-service]').forEach((link) => {
+        if (link.dataset.serviceBound === 'true') return;
+        link.dataset.serviceBound = 'true';
+        link.addEventListener('click', () => {
+          const val = link.getAttribute('data-select-pro-service');
+          if (serviceSelect && val) serviceSelect.value = val;
+        });
+      });
+
+      const form = document.getElementById('pro-inquiry-form') as HTMLFormElement | null;
+      const nameInput = document.getElementById('pro-nombre') as HTMLInputElement | null;
+      const nameErr = document.getElementById('pro-nombre-error');
+      const resultBox = document.getElementById('pro-inquiry-result');
+      const summaryEl = document.getElementById('pro-inquiry-summary');
+      const actionsEl = document.getElementById('pro-inquiry-actions');
+      const copyFeedback = document.getElementById('pro-copy-feedback');
+
+      if (form && form.dataset.formBound !== 'true') {
+        form.dataset.formBound = 'true';
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
+
+          const cleanName = sanitizeText(nameInput.value, 80);
+          const valid = validatePersonName(cleanName);
+          if (!valid.valid) {
+            nameErr.textContent = valid.error ?? 'Ingresá tu nombre.';
+            nameErr.classList.remove('hidden');
+            nameInput.setAttribute('aria-invalid', 'true');
+            nameInput.focus();
+            return;
+          }
+
+          nameErr.classList.add('hidden');
+          nameInput.removeAttribute('aria-invalid');
+
+          const servicio = serviceSelect?.value ?? '';
+          const etapa = (document.getElementById('pro-etapa') as HTMLSelectElement)?.value ?? '';
+          const notas = sanitizeText(
+            (document.getElementById('pro-notas') as HTMLTextAreaElement)?.value ?? '',
+            200
+          );
+
+          summaryEl.textContent = `Contacto de ejemplo: ${cleanName} · Servicio: ${servicio} · Estado: ${etapa}${notas ? ` · Nota: ${notas}` : ''}.`;
+
+          const msg = buildDemoInquiryMessage({
+            demoName: 'Estudio Surco',
+            sector: 'servicios profesionales',
+            detailLines: [
+              'Consulta simulada desde la demo:',
+              `- Nombre de prueba: ${cleanName}`,
+              `- Servicio: ${servicio}`,
+              `- Etapa: ${etapa}`,
+              ...(notas ? [`- Referencia: ${notas}`] : []),
+            ],
+          });
+
+          const wa = buildWhatsAppLink(msg, form.dataset.waNumber ?? '');
+          actionsEl.innerHTML = '';
+          if (copyFeedback) copyFeedback.textContent = '';
+
+          if (wa.configured && wa.url) {
+            const a = document.createElement('a');
+            a.href = wa.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className =
+              'motion-btn inline-flex min-h-[44px] items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] no-underline hover:bg-[var(--accent-btn-hover)]';
+            a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
+            actionsEl.appendChild(a);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className =
+              'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] hover:bg-[var(--accent-btn-hover)]';
+            btn.textContent = 'Copiar mensaje de demostración para Bycode Studio';
+            btn.addEventListener('click', async () => {
+              const ok = await copyMessageToClipboard(wa.message);
+              if (copyFeedback) {
+                copyFeedback.textContent = ok
+                  ? 'Mensaje copiado. Cuando se configure el WhatsApp comercial en src/config/site.ts, abrirá el chat directo con Bycode Studio.'
+                  : 'No se pudo copiar automáticamente.';
+              }
+            });
+            actionsEl.appendChild(btn);
+          }
+
+          resultBox.removeAttribute('hidden');
+          resultBox.classList.remove('result-appear');
+          void resultBox.offsetWidth;
+          resultBox.classList.add('result-appear');
+        });
+      }
     }
 
-    let lastTrigger: HTMLElement | null = null;
-
-    document.querySelectorAll<HTMLButtonElement>('[data-open-dialog]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-open-dialog');
-        if (!id) return;
-        const dialog = document.getElementById(id) as HTMLDialogElement | null;
-        if (!dialog) return;
-        lastTrigger = btn;
-        dialog.showModal();
-      });
-    });
-
-    document.querySelectorAll<HTMLDialogElement>('dialog.pro-dialog').forEach((dialog) => {
-      dialog.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach((closeBtn) => {
-        closeBtn.addEventListener('click', () => dialog.close());
-      });
-
-      dialog.addEventListener('click', (evt) => {
-        if (evt.target === dialog) {
-          dialog.close();
-        }
-      });
-
-      dialog.addEventListener('close', () => {
-        if (lastTrigger) {
-          lastTrigger.focus();
-          lastTrigger = null;
-        }
-      });
-
-      dialog.querySelectorAll<HTMLButtonElement>('[data-inquire-project]').forEach((inqBtn) => {
-        inqBtn.addEventListener('click', () => {
-          const projectTitle = inqBtn.getAttribute('data-inquire-project') ?? '';
-          const notesInput = document.getElementById('pro-notas') as HTMLTextAreaElement | null;
-          if (notesInput && projectTitle) {
-            notesInput.value = `Referencia de interés: proyecto similar a ${projectTitle}.`;
-          }
-          lastTrigger = null;
-          dialog.close();
-          const consultaSection = document.getElementById('consulta');
-          consultaSection?.scrollIntoView({
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          });
-          document.getElementById('pro-nombre')?.focus();
-        });
-      });
-    });
-
-    const serviceSelect = document.getElementById('pro-servicio') as HTMLSelectElement | null;
-    document.querySelectorAll<HTMLElement>('[data-select-pro-service]').forEach((link) => {
-      link.addEventListener('click', () => {
-        const val = link.getAttribute('data-select-pro-service');
-        if (serviceSelect && val) serviceSelect.value = val;
-      });
-    });
-
-    const form = document.getElementById('pro-inquiry-form') as HTMLFormElement | null;
-    const nameInput = document.getElementById('pro-nombre') as HTMLInputElement | null;
-    const nameErr = document.getElementById('pro-nombre-error');
-    const resultBox = document.getElementById('pro-inquiry-result');
-    const summaryEl = document.getElementById('pro-inquiry-summary');
-    const actionsEl = document.getElementById('pro-inquiry-actions');
-    const copyFeedback = document.getElementById('pro-copy-feedback');
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!nameInput || !nameErr || !resultBox || !summaryEl || !actionsEl) return;
-
-      const cleanName = sanitizeText(nameInput.value, 80);
-      const valid = validatePersonName(cleanName);
-      if (!valid.valid) {
-        nameErr.textContent = valid.error ?? 'Ingresá tu nombre.';
-        nameErr.classList.remove('hidden');
-        nameInput.setAttribute('aria-invalid', 'true');
-        nameInput.focus();
-        return;
-      }
-
-      nameErr.classList.add('hidden');
-      nameInput.removeAttribute('aria-invalid');
-
-      const servicio = serviceSelect?.value ?? '';
-      const etapa = (document.getElementById('pro-etapa') as HTMLSelectElement)?.value ?? '';
-      const notas = sanitizeText(
-        (document.getElementById('pro-notas') as HTMLTextAreaElement)?.value ?? '',
-        200
-      );
-
-      summaryEl.textContent = `Contacto de ejemplo: ${cleanName} · Servicio: ${servicio} · Estado: ${etapa}${notas ? ` · Nota: ${notas}` : ''}.`;
-
-      const msg = buildDemoInquiryMessage({
-        demoName: 'Estudio Surco',
-        sector: 'servicios profesionales',
-        detailLines: [
-          'Consulta simulada desde la demo:',
-          `- Nombre de prueba: ${cleanName}`,
-          `- Servicio: ${servicio}`,
-          `- Etapa: ${etapa}`,
-          ...(notas ? [`- Referencia: ${notas}`] : []),
-        ],
-      });
-
-      const wa = buildWhatsAppLink(msg, form.dataset.waNumber ?? '');
-      actionsEl.innerHTML = '';
-      if (copyFeedback) copyFeedback.textContent = '';
-
-      if (wa.configured && wa.url) {
-        const a = document.createElement('a');
-        a.href = wa.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className =
-          'motion-btn inline-flex min-h-[44px] items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] no-underline hover:bg-[var(--accent-btn-hover)]';
-        a.textContent = 'Probar envío a Bycode Studio por WhatsApp';
-        actionsEl.appendChild(a);
-      } else {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className =
-          'motion-btn inline-flex min-h-[44px] cursor-pointer items-center rounded bg-[var(--accent-btn-bg)] px-4 py-2 text-sm font-semibold text-[var(--accent-btn-ink)] hover:bg-[var(--accent-btn-hover)]';
-        btn.textContent = 'Copiar mensaje de demostración para Bycode Studio';
-        btn.addEventListener('click', async () => {
-          const ok = await copyMessageToClipboard(wa.message);
-          if (copyFeedback) {
-            copyFeedback.textContent = ok
-              ? 'Mensaje copiado. Cuando se configure el WhatsApp comercial en src/config/site.ts, abrirá el chat directo con Bycode Studio.'
-              : 'No se pudo copiar automáticamente.';
-          }
-        });
-        actionsEl.appendChild(btn);
-      }
-
-      resultBox.removeAttribute('hidden');
-    });
+    document.addEventListener('astro:page-load', initProfesionalPage);
   </script>
 </ProfesionalLayout>
