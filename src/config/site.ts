@@ -36,7 +36,7 @@ export interface SiteConfig {
   };
 }
 
-const RAW_WHATSAPP_NUMBER = '';
+const RAW_WHATSAPP_NUMBER = '5492236753142';
 
 export const siteConfig: SiteConfig = {
   companyName: 'Bycode Software',
