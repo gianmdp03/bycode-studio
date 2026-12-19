@@ -1,98 +1,58 @@
-# Bycode Studio (`bycode-studio-web`)
+# Bycode Studio
 
-Sitio comercial oficial de **Bycode Studio** (`https://studio.bycode.com.ar`), unidad comercial de **Bycode Software** (`https://bycode.com.ar`), construido en un único repositorio estático con **cuatro webs completas e independientes**:
+![Astro](https://img.shields.io/badge/Astro-7.5-BC52EE?style=flat-square&logo=astro&logoColor=white)
+![Preact](https://img.shields.io/badge/Preact-11.3-673AB8?style=flat-square&logo=preact&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 
-- `/` — Sitio comercial principal de **Bycode Studio** + presupuestador interactivo.
-- `/demos/salud` — **Clínica Albor** (demo navegable del sector salud y consultorios).
-- `/demos/profesional` — **Estudio Surco** (demo navegable de servicios profesionales / arquitectura).
-- `/demos/gastronomia` — **Tostadero Bruma** (demo navegable de gastronomía con carta filtrable y reservas).
-- `/404` — Página de error personalizada con código HTTP 404.
+> Commercial **Astro 7** static website for **Bycode Studio** ([studio.bycode.com.ar](https://studio.bycode.com.ar)) — featuring an interactive price estimator and three independent, navigable industry demos inside one ultra-fast repository.
 
----
+## Included Sites
 
-## Stack y versiones
+| Route | Site | Description |
+| :--- | :--- | :--- |
+| `/` | **Bycode Studio** | Main commercial landing page + interactive `PriceEstimator` island |
+| `/demos/salud` | **Clínica Albor** | Healthcare & clinic website demo |
+| `/demos/profesional` | **Estudio Surco** | Professional services / architecture studio demo |
+| `/demos/gastronomia` | **Tostadero Bruma** | Hospitality demo with filterable menu and reservations |
+| `/404` | Custom 404 | Branded error page with proper HTTP 404 status |
 
-- **Astro** `7.5.0` (`output: 'static'`, `trailingSlash: 'never'`, `build.format: 'file'`)
-- **Tailwind CSS** `4.3.5` mediante `@tailwindcss/vite` `4.3.5` (configuración CSS-first)
-- **TypeScript** `6.0.3` + `@astrojs/check` `0.9.12` (ver `docs/DEPENDENCIES.md`)
-- **Preact** `11.3.0` + `@astrojs/preact` `6.1.7` únicamente en la isla diferida `PriceEstimator` (`client:visible`)
-- **@astrojs/sitemap** `3.7.7` (indexa `/`, excluye `/demos/*` y `/404`)
+## Tech Stack
+
+- **Astro 7.5.0** (`output: 'static'`, `trailingSlash: 'never'`, `build.format: 'file'`)
+- **Tailwind CSS 4.3.5** via `@tailwindcss/vite` (CSS-first configuration)
+- **TypeScript 6.0.3** + `@astrojs/check`
+- **Preact 11.3.0** used strictly for the deferred `PriceEstimator` island (`client:visible`)
+- **@astrojs/sitemap** (indexes `/`, excludes `/demos/*` and `/404`)
 - **Cloudflare Workers Static Assets** (`wrangler.jsonc` + `public/_headers`)
-- **Testing & QA:** Node native test runner (`node --test`), Playwright `1.65.2`, `@axe-core/playwright` `4.14.1`, Lighthouse `13.8.0`
+- **QA & Testing:** Node native test runner (`node --test`), Playwright, `@axe-core/playwright`, Lighthouse 13
 
-## Requisitos
+## Getting Started
 
-- Node.js `>= 22.23.4` (ver `.node-version`)
-- npm `>= 9.6.5`
-
-## Instalación y comandos
+Requires **Node.js `>= 22.23.4`** (see `.node-version`).
 
 ```bash
-# Instalación reproducible
 npm ci
-
-# Servidor de desarrollo
 npm run dev
-
-# Comprobación de tipos Astro + TypeScript
-npm run check
-
-# Unit tests (motor de precios, monedas, validaciones, WhatsApp)
-npm run test
-
-# Build estático definitivo en ./dist
-npm run build
-
-# Previsualización local del build de producción
-npm run preview
-
-# Pruebas E2E, accesibilidad (axe-core), sin JS y responsive (320px–1920px)
-npm run test:e2e
-
-# Validación completa (check + unit tests + build + E2E)
-npm run validate
-
-# Auditoría Lighthouse Mobile (3 corridas por ruta, mediana real)
-npm run audit:lighthouse
-
-# Verificación de producción y detección de datos comerciales pendientes
-npm run verify:production
-
-# Previsualización local con Cloudflare Workers Static Assets
-npm run cf:preview
 ```
 
-## Estructura principal
+## Scripts & Quality Gates
 
-```text
-src/
-├── assets/          # Fotografías locales y capturas reales optimizadas por astro:assets
-├── components/
-│   ├── common/      # SeoHead.astro, DemoBanner.astro
-│   ├── islands/     # PriceEstimator.tsx (única isla Preact, client:visible)
-│   └── studio/      # StudioHeader.astro, StudioFooter.astro
-├── config/
-│   ├── site.ts      # Dominio, WhatsApp, SEO base, configuración i18n
-│   ├── pricing.ts   # Precios, adicionales, multiplicadores, bandera isApproved, USD/ARS
-│   ├── products.ts  # DoctorChart y Pointly (datos verificados)
-│   └── demos.ts     # Metadatos de las tres demos
-├── content/es/      # Textos tipados en español argentino (studio, salud, profesional, gastronomia)
-├── layouts/         # 4 layouts aislados (StudioLayout, SaludLayout, ProfesionalLayout, GastronomiaLayout)
-├── lib/             # pricing.ts, currency.ts, whatsapp.ts, validation.ts
-├── pages/           # index.astro, 404.astro, demos/{salud,profesional,gastronomia}.astro
-├── scripts/         # reveal.ts, whatsapp-fallback.ts
-└── styles/          # 4 hojas CSS Tailwind v4 independientes con fuentes WOFF2 locales aisladas
+```bash
+npm run check              # Astro + TypeScript checks
+npm run test               # Unit tests (pricing engine, currencies, validation, WhatsApp)
+npm run build              # Static production build in ./dist
+npm run preview            # Preview production build locally
+npm run test:e2e           # Playwright E2E, accessibility (axe-core), no-JS & responsive (320px–1920px)
+npm run validate           # Full gate: check + test + build + E2E
+npm run audit:lighthouse   # Lighthouse mobile audit (3 runs per route, real median)
+npm run verify:production  # Production config & placeholder checks
+npm run cf:preview         # Local preview via Wrangler (port 8788)
 ```
 
-## Mantenimiento comercial rápido
+## Documentation
 
-- **Cambiar número de WhatsApp:** editá `RAW_WHATSAPP_NUMBER` en `src/config/site.ts`. Si queda vacío, los botones activan automáticamente el fallback de copia del mensaje.
-- **Editar o aprobar precios:** modificá `src/config/pricing.ts` y cambiá `isApproved: true` una vez aprobados comercialmente. Opcionalmente habilitá `exchangeRate` (`enabled: true`, `approved: true`, `usdToArs`, `referenceDate`) para activar el selector USD/ARS.
-- **Editar textos comerciales o productos gastronómicos:** editá los módulos tipados bajo `src/content/es/`.
-- **Imágenes:** colocá nuevas fotos en `src/assets/` e importalas mediante `<Picture>` de `astro:assets`. Consultá `docs/ASSET_CREDITS.md`.
-- **Sistemas de diseño:** documentados en `DESIGN.md` y `design-system/*/MASTER.md`.
-- **Incorporación futura de inglés:** la arquitectura de `src/content/es/` y `siteConfig.i18n` permite agregar `src/content/en/` y rutas `/en` sin refactorizar la lógica comercial.
-
-## Publicación manual
-
-El repositorio **no publica automáticamente**. Seguí la guía paso a paso en [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) para completar la configuración comercial y desplegar `./dist` manualmente en Cloudflare Workers Static Assets (`studio.bycode.com.ar`).
+- [`DESIGN.md`](DESIGN.md) — Visual and design system guidelines
+- [`PRODUCT.md`](PRODUCT.md) — Product positioning and scope
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) — Dependency and runtime decisions
